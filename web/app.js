@@ -67,12 +67,6 @@ const translations = {
     sig_node3_title: "DAC por ALSA Exclusivo o UPnP / DLNA",
     sig_node3_desc: "Salida directa por hardware al DAC con control de volumen analógico/hardware integrado, o envío sin pérdidas por red a cualquier streamer, receptor o amplificador UPnP / DLNA.",
 
-    // Suite Cross-Reference
-    suite_badge: "La Suite MyFlac & MyTag",
-    suite_title: "Dos aplicaciones creadas a medida para convivir",
-    suite_desc: "Ningún reproductor de Linux se adaptaba a lo que realmente quería para mi colección musical, algo muy parecido a lo que me motivó a crear MyTag. Por eso nacieron ambas herramientas: con MyTag organizas, limpias y descargas carátulas para tus archivos, y con MyFlac los disfrutas en máxima calidad con sonido bit-perfect y una interfaz hecha con mimo.",
-    suite_btn: "Conocer MyTag — Editor de Etiquetas ↗",
-
     // Why MyFlac
     about_eyebrow: "Ingeniería y Diseño",
     about_title: "Por qué MyFlac",
@@ -190,12 +184,6 @@ const translations = {
     sig_node3_title: "Exclusive ALSA DAC or UPnP / DLNA",
     sig_node3_desc: "Direct hardware output to your DAC with integrated hardware volume control, or lossless network streaming to any UPnP / DLNA streamer, receiver, or amplifier.",
 
-    // Suite Cross-Reference
-    suite_badge: "The MyFlac & MyTag Suite",
-    suite_title: "Two tailored applications built to live together",
-    suite_desc: "No music player on Linux matched what I truly wanted for my personal collection, much like what drove me to create MyTag. That is why both tools were born: with MyTag you organize, tag, and download high-res covers; with MyFlac you enjoy them in bit-perfect fidelity with a crafted interface.",
-    suite_btn: "Discover MyTag — Tag Editor ↗",
-
     // Why MyFlac
     about_eyebrow: "Engineering & Design",
     about_title: "Why MyFlac",
@@ -312,12 +300,6 @@ const translations = {
     sig_node2_desc: "Negociació neta amb PipeWire / WirePlumber per D-Bus. Sense remostreig ni dither en fonts sense pèrdues, i commutació automàtica intel·ligent en alternar amb Spotify.",
     sig_node3_title: "DAC per ALSA Exclusiu o UPnP / DLNA",
     sig_node3_desc: "Sortida directa per maquinari al DAC amb control de volum integrat, o enviament sense pèrdues per xarxa a qualsevol streamer, receptor o amplificador UPnP / DLNA.",
-
-    // Suite Cross-Reference
-    suite_badge: "La Suite MyFlac & MyTag",
-    suite_title: "Dues aplicacions creades a mida per conviure",
-    suite_desc: "Cap reproductor de Linux s'adaptava al que realment volia per a la meva col·lecció musical, una cosa molt semblant al que em va motivar a crear MyTag. Per això van néixer totes dues eines: amb MyTag organitzes, neteges i descarregues caràtules per als teus arxius, i amb MyFlac els gaudeixes amb màxima qualitat amb so bit-perfect i una interfície feta amb cura.",
-    suite_btn: "Conèixer MyTag — Editor d'Etiquetes ↗",
 
     // Why MyFlac
     about_eyebrow: "Enginyeria i Disseny",
