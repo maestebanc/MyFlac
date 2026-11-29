@@ -1,5 +1,5 @@
 /**
- * MyFlac — Official Landing Page Script (v0.2.7)
+ * MyFlac — Official Landing Page Script (v0.3.0)
  * Multi-language engine (ES, EN, CA), theme handling, interactive gallery, tabs, lightbox, and clipboard copy.
  */
 
@@ -12,6 +12,7 @@ const translations = {
     fmt_wav: "(PCM sin compresión)",
     fmt_dsd: "(DSF / DFF — nativo en DAC compatibles)",
     fmt_qobuz: "(FLAC streaming hasta 24/192)",
+    fmt_spotify: "(streaming integrado 320 kbps)",
     fmt_upnp: "(receptores y streamers de red)",
     dl_recommended: "Recomendado",
     dl_any_distro: "Cualquier distribución Linux",
@@ -19,23 +20,23 @@ const translations = {
     dl_rpm_desc: "Integración completa con el sistema para Fedora 40/41/42+ y distribuciones RPM.",
     dl_deb_desc: "Paquete deb estándar con resolución de dependencias mediante apt.",
     dl_arch_desc: "Paquete binario optimizado con compresión zstandard para pacman.",
-    dl_rpm_btn: "Descargar .rpm (726 KB)",
-    dl_deb_btn: "Descargar .deb (284 KB)",
-    dl_arch_btn: "Descargar .pkg.tar.zst (339 KB)",
+    dl_rpm_btn: "Descargar .rpm (764 KB)",
+    dl_deb_btn: "Descargar .deb (295 KB)",
+    dl_arch_btn: "Descargar .pkg.tar.zst (354 KB)",
     footer_tagline: "— Idea, diseño y dirección de Miguel Ángel Esteban",
     footer_ai_note: "Código generado íntegramente con IA mediante Antigravity (Google DeepMind).",
     footer_kofi: "☕ ¡Dame argo! (Ko-fi)",
-    meta_description: "MyFlac es un reproductor de música audiófilo y gratuito para Linux y GNOME: sonido bit-perfect, streaming oficial de Qobuz Hi-Res, emisión en red UPnP / DLNA, DSD nativo, letras sincronizadas y fichas de Wikipedia y Discogs.",
-    btn_install: "Instalar MyFlac v0.2.7",
+    meta_description: "MyFlac es un reproductor de música audiófilo y gratuito para Linux y GNOME: sonido bit-perfect, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA, DSD nativo, letras sincronizadas y fichas de Wikipedia y Discogs.",
+    btn_install: "Instalar MyFlac v0.3.0",
     btn_install_sub: "Flatpak · actualizaciones automáticas",
     btn_other_packages: "RPM · DEB · Arch Linux",
     install_hint: "Se abre en GNOME Software o Discover. También desde la terminal:",
     copy_btn: "Copiar",
     dl_flatpak_desc: "Instalación aislada y segura, con actualizaciones automáticas desde GNOME Software o Discover.",
     dl_flatpak_install: "Instalar con actualizaciones automáticas",
-    dl_flatpak_bundle: "o descarga el paquete .flatpak (6.7 MB)",
+    dl_flatpak_bundle: "o descarga el paquete .flatpak (11.8 MB)",
     page_title: "MyFlac — Reproductor de música Hi-Res y Bit-Perfect para Linux",
-    meta_desc: "MyFlac es un reproductor audiófilo nativo para GNOME y Linux con sonido bit-perfect, catálogo oficial de Qobuz Hi-Res, emisión en red UPnP / DLNA, letras sincronizadas y diseño GTK4 / Libadwaita.",
+    meta_desc: "MyFlac es un reproductor audiófilo nativo para GNOME y Linux con sonido bit-perfect, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA, letras sincronizadas y diseño GTK4 / Libadwaita.",
 
     // Header
     nav_signal: "Ruta de Señal",
@@ -47,9 +48,9 @@ const translations = {
     nav_kofi: "¡Dame argo!",
 
     // Hero
-    hero_badge: "Versión 0.2.7 • Streaming Oficial Qobuz Hi-Res y Emisión en Red UPnP / DLNA",
-    hero_title: "Tu música local y streaming Hi-Res con máxima fidelidad",
-    hero_subtitle: "Un reproductor audiófilo moderno para Linux y GNOME. Sonido bit-perfect directo a tu DAC, catálogo oficial de Qobuz en alta resolución, emisión en red UPnP / DLNA a tus receptores y streamers de audio, letras sincronizadas en tiempo real y fichas de Wikipedia y Discogs.",
+    hero_badge: "Versión 0.3.0 • Qobuz Hi-Res, Spotify Integrado y Emisión en Red UPnP / DLNA",
+    hero_title: "Tu música local y tus plataformas de streaming con máxima fidelidad",
+    hero_subtitle: "Un reproductor audiófilo moderno para Linux y GNOME. Sonido bit-perfect directo a tu DAC, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA a tus receptores y streamers, letras sincronizadas en tiempo real y fichas de Wikipedia y Discogs.",
     telemetry_upnp: "Streamers de Red",
     btn_download: "Descargar para Linux",
     btn_github: "Código en GitHub",
@@ -57,12 +58,12 @@ const translations = {
 
     // Signal Path
     signal_eyebrow: "Arquitectura de Audio",
-    signal_title: "Ruta de señal transparente, de principio a fin",
-    signal_subtitle: "Cada muestra viaja intacta desde tu biblioteca o desde los servidores de Qobuz hasta los conversores de tu DAC o tu streamer de red UPnP / DLNA.",
-    sig_node1_title: "Colección Local y Qobuz Hi-Res",
-    sig_node1_desc: "Archivos locales o en red (SMB / NFS) en FLAC, WAV, AIFF, ALAC y DSD (DSF/DFF), junto al catálogo oficial de Qobuz Studio Master hasta 24-bit / 192 kHz.",
-    sig_node2_title: "Motor Bit-Perfect y ReserveDevice1",
-    sig_node2_desc: "Negociación limpia con PipeWire / WirePlumber por D-Bus. Sin mezclador de software, sin remuestreo ni dither, y con conmutación automática de frecuencia de muestreo.",
+    signal_title: "Ruta de señal transparente e inteligente según cada fuente",
+    signal_subtitle: "Cada muestra sin pérdidas viaja intacta hasta tu DAC o tu streamer UPnP / DLNA, y al usar fuentes con compresión como Spotify el motor adapta la salida automáticamente y restaura tu DAC exclusivo al volver.",
+    sig_node1_title: "Colección Local, Qobuz Hi-Res y Spotify",
+    sig_node1_desc: "Archivos locales o en red (SMB / NFS) en FLAC, WAV, AIFF, ALAC y DSD, catálogo oficial de Qobuz Studio Master hasta 24-bit / 192 kHz y exploración nativa de Spotify.",
+    sig_node2_title: "Motor Bit-Perfect y Gestión por Fuente",
+    sig_node2_desc: "Negociación limpia con PipeWire / WirePlumber por D-Bus. Sin remuestreo ni dither en fuentes sin pérdidas, y conmutación automática inteligente al alternar con Spotify.",
     sig_node3_title: "DAC por ALSA Exclusivo o UPnP / DLNA",
     sig_node3_desc: "Salida directa por hardware al DAC con control de volumen analógico/hardware integrado, o envío sin pérdidas por red a cualquier streamer, receptor o amplificador UPnP / DLNA.",
 
@@ -78,21 +79,25 @@ const translations = {
     about_subtitle: "Diseñado pensando en quien ama escuchar música con calma, apreciar cada instrumento y disfrutar de una experiencia visual a la altura de su equipo.",
 
     card_tag_new: "Destacado · Qobuz Studio Hi-Res",
+    card_tag_spotify: "Nuevo · v0.3.0",
     card_tag_upnp: "Audio en Red",
     feat_qobuz_title: "Streaming Oficial Qobuz Hi-Res",
     feat_qobuz_desc: "Accede al catálogo oficial de Qobuz en calidad FLAC hasta 24-bit / 192 kHz directamente desde MyFlac. Explora por géneros, novedades y lanzamientos destacados, gestiona tus álbumes, pistas y artistas favoritos, e inicia sesión con un clic para reproducir con salida Bit-Perfect.",
 
+    feat_spotify_title: "Spotify Integrado Nativo",
+    feat_spotify_desc: "Conecta tu cuenta en un clic por OAuth y explora novedades, listas destacadas, tus playlists y discografías completas paginadas con letras sincronizadas y fichas enciclopédicas. Desactiva automáticamente Bit-Perfect y salidas remotas en Spotify y restaura tu DAC al volver.",
+
     feat_upnp_title: "Emisión en Red UPnP / DLNA",
-    feat_upnp_desc: "Envía tanto tu música local como tus reproducciones de streaming a cualquier receptor, amplificador o streamer de red compatible con UPnP / DLNA en calidad Hi-Res sin pérdidas, con control de transporte e información en tiempo real.",
+    feat_upnp_desc: "Envía tu música local y tus reproducciones de streaming sin pérdidas a cualquier receptor, amplificador o streamer de red compatible con UPnP / DLNA en calidad Hi-Res, con control de transporte e información en tiempo real.",
 
     feat_bitperfect_title: "Sonido Puro Bit-Perfect y DSD Nativo",
-    feat_bitperfect_desc: "Acceso directo por hardware a tu DAC mediante ALSA exclusivo, negociado con PipeWire sin que el sistema pierda el dispositivo. Sin remuestreo ni dither, DSD nativo en DAC compatibles y volumen controlado en el propio DAC. El selector te dice en todo momento qué llega realmente.",
+    feat_bitperfect_desc: "Acceso directo por hardware a tu DAC mediante ALSA exclusivo, negociado con PipeWire sin que el sistema pierda el dispositivo. Sin remuestreo ni dither, DSD nativo en DAC compatibles y volumen controlado en el propio DAC. El selector te indica en todo momento qué llega realmente.",
 
     feat_lyrics_title: "Letras Sincronizadas estilo Roon",
-    feat_lyrics_desc: "Descarga automática de letras sincronizadas (LRC). El texto avanza verso a verso centrado en pantalla, se atenúa al pasar y puedes hacer clic en cualquier línea para saltar a ese segundo exacto.",
+    feat_lyrics_desc: "Descarga automática de letras sincronizadas (LRC) para tu música local, Qobuz y Spotify. El verso activo destaca con desplazamiento suave centrado en pantalla y puedes hacer clic en cualquier línea para saltar a ese segundo exacto.",
 
-    feat_backdrop_title: "Temas Claros y Oscuros a tu Gusto",
-    feat_backdrop_desc: "Diez tonos para leer sin fatiga: Papel cálido y Obsidiana por defecto, más Pizarra, Grafito, Salvia, Medianoche, Espresso u OLED. Y, si quieres, la foto del artista desenfocada detrás de tu biblioteca.",
+    feat_backdrop_title: "Diseño Libadwaita y Diez Tonos de Tema",
+    feat_backdrop_desc: "Controles de transporte planos integrados nativamente con GNOME y diez tonos pensados para leer sin fatiga: Papel cálido y Obsidiana por defecto, más Pizarra, Grafito, Salvia, Medianoche, Espresso u OLED, con fondo opcional del artista.",
 
     feat_info_title: "Fichas de Wikipedia y Discogs",
     feat_info_desc: "Pestañas integradas para explorar la historia del tema, el disco y el artista: año, sello, créditos de músicos y productores, y notas de edición, traducidas automáticamente a tu idioma.",
@@ -116,7 +121,7 @@ const translations = {
     // Formats
     formats_eyebrow: "Estándares de Estudio",
     formats_title: "Soporte Multiformato",
-    formats_subtitle: "Reproduce con total soltura los formatos de audio más populares y los estándares Hi-Res más exigentes.",
+    formats_subtitle: "Reproduce con total soltura los formatos de audio más populares, tus plataformas de streaming y los estándares Hi-Res más exigentes.",
 
     // Download
     dl_title: "Descarga e Instalación",
@@ -130,6 +135,7 @@ const translations = {
     fmt_wav: "(uncompressed PCM)",
     fmt_dsd: "(DSF / DFF — native on capable DACs)",
     fmt_qobuz: "(FLAC streaming up to 24/192)",
+    fmt_spotify: "(integrated 320 kbps streaming)",
     fmt_upnp: "(network receivers & streamers)",
     dl_recommended: "Recommended",
     dl_any_distro: "Any Linux distribution",
@@ -137,23 +143,23 @@ const translations = {
     dl_rpm_desc: "Full system integration for Fedora 40/41/42+ and RPM-based distributions.",
     dl_deb_desc: "Standard deb package with dependency resolution through apt.",
     dl_arch_desc: "Optimized binary package with zstandard compression for pacman.",
-    dl_rpm_btn: "Download .rpm (726 KB)",
-    dl_deb_btn: "Download .deb (284 KB)",
-    dl_arch_btn: "Download .pkg.tar.zst (339 KB)",
+    dl_rpm_btn: "Download .rpm (764 KB)",
+    dl_deb_btn: "Download .deb (295 KB)",
+    dl_arch_btn: "Download .pkg.tar.zst (354 KB)",
     footer_tagline: "— Concept, design & direction by Miguel Ángel Esteban",
     footer_ai_note: "Code generated entirely with AI using Antigravity (Google DeepMind).",
     footer_kofi: "☕ Buy Me a Coffee (Ko-fi)",
-    meta_description: "MyFlac is a free audiophile music player for Linux and GNOME: bit-perfect playback, official Qobuz Hi-Res streaming, UPnP / DLNA network streaming, native DSD, synchronized lyrics and Wikipedia & Discogs insights.",
-    btn_install: "Install MyFlac v0.2.7",
+    meta_description: "MyFlac is a free audiophile music player for Linux and GNOME: bit-perfect playback, official Qobuz Hi-Res and native Spotify streaming, UPnP / DLNA network streaming, native DSD, synchronized lyrics and Wikipedia & Discogs insights.",
+    btn_install: "Install MyFlac v0.3.0",
     btn_install_sub: "Flatpak · automatic updates",
     btn_other_packages: "RPM · DEB · Arch Linux",
     install_hint: "Opens in GNOME Software or Discover. Or from the terminal:",
     copy_btn: "Copy",
     dl_flatpak_desc: "Sandboxed and secure, with automatic updates from GNOME Software or Discover.",
     dl_flatpak_install: "Install with automatic updates",
-    dl_flatpak_bundle: "or download the .flatpak package (6.7 MB)",
+    dl_flatpak_bundle: "or download the .flatpak package (11.8 MB)",
     page_title: "MyFlac — Bit-Perfect Hi-Res Music Player for Linux",
-    meta_desc: "MyFlac is a native audiophile music player for GNOME and Linux featuring bit-perfect output, official Qobuz Hi-Res streaming, UPnP / DLNA network streaming, synchronized lyrics, and GTK4 / Libadwaita design.",
+    meta_desc: "MyFlac is a native audiophile music player for GNOME and Linux featuring bit-perfect output, official Qobuz Hi-Res and Spotify streaming, UPnP / DLNA network streaming, synchronized lyrics, and GTK4 / Libadwaita design.",
 
     // Header
     nav_signal: "Signal Path",
@@ -165,9 +171,9 @@ const translations = {
     nav_kofi: "Buy Me a Coffee",
 
     // Hero
-    hero_badge: "Version 0.2.7 • Official Qobuz Hi-Res Streaming & UPnP / DLNA Network Streaming",
-    hero_title: "Your local music and Hi-Res streaming in pristine fidelity",
-    hero_subtitle: "A modern audiophile player for Linux and GNOME. Bit-perfect sound direct to your DAC, official Qobuz studio master streaming catalogue, UPnP / DLNA network streaming to your receivers and network streamers, synchronized lyrics, and Wikipedia & Discogs insights.",
+    hero_badge: "Version 0.3.0 • Qobuz Hi-Res, Integrated Spotify & UPnP / DLNA Network Streaming",
+    hero_title: "Your local music and streaming platforms in pristine fidelity",
+    hero_subtitle: "A modern audiophile player for Linux and GNOME. Bit-perfect sound direct to your DAC, integrated Qobuz Hi-Res and Spotify streaming, UPnP / DLNA network streaming to your receivers and network streamers, synchronized lyrics, and Wikipedia & Discogs insights.",
     telemetry_upnp: "Network Streamers",
     btn_download: "Download for Linux",
     btn_github: "View on GitHub",
@@ -175,12 +181,12 @@ const translations = {
 
     // Signal Path
     signal_eyebrow: "Audio Architecture",
-    signal_title: "Transparent end-to-end signal path",
-    signal_subtitle: "Every sample travels untouched from your local library or Qobuz servers straight to your DAC converters or UPnP / DLNA network streamer.",
-    sig_node1_title: "Local Library & Qobuz Hi-Res",
-    sig_node1_desc: "Local or network (SMB / NFS) files in FLAC, WAV, AIFF, ALAC and DSD (DSF/DFF), alongside the official Qobuz Studio Master catalogue up to 24-bit / 192 kHz.",
-    sig_node2_title: "Bit-Perfect Engine & ReserveDevice1",
-    sig_node2_desc: "Clean D-Bus negotiation with PipeWire / WirePlumber. Zero software mixer, no resampling or dither, and automatic sample-rate switching.",
+    signal_title: "Transparent, source-aware signal path end to end",
+    signal_subtitle: "Every lossless sample travels untouched to your DAC or UPnP / DLNA streamer, while lossy sources like Spotify automatically adapt output routing and seamlessly restore your exclusive DAC afterward.",
+    sig_node1_title: "Local Library, Qobuz Hi-Res & Spotify",
+    sig_node1_desc: "Local or network (SMB / NFS) files in FLAC, WAV, AIFF, ALAC and DSD, official Qobuz Studio Master catalogue up to 24-bit / 192 kHz, and native Spotify browsing.",
+    sig_node2_title: "Bit-Perfect Engine & Source-Aware Routing",
+    sig_node2_desc: "Clean D-Bus negotiation with PipeWire / WirePlumber. Zero resampling or dither on lossless sources, with automatic context switching when using Spotify.",
     sig_node3_title: "Exclusive ALSA DAC or UPnP / DLNA",
     sig_node3_desc: "Direct hardware output to your DAC with integrated hardware volume control, or lossless network streaming to any UPnP / DLNA streamer, receiver, or amplifier.",
 
@@ -196,21 +202,25 @@ const translations = {
     about_subtitle: "Created for those who love mindful listening, savoring every instrument, and enjoying a visual experience that honors their audio gear.",
 
     card_tag_new: "Featured · Qobuz Studio Hi-Res",
+    card_tag_spotify: "New · v0.3.0",
     card_tag_upnp: "Network Audio",
     feat_qobuz_title: "Official Qobuz Hi-Res Streaming",
     feat_qobuz_desc: "Browse and stream millions of studio master FLAC albums up to 24-bit / 192 kHz directly inside MyFlac. Genre filters, editorial releases, and personal favorites with seamless one-click web login.",
 
+    feat_spotify_title: "Native Integrated Spotify",
+    feat_spotify_desc: "Connect in one click via browser OAuth to explore new releases, featured playlists, your personal playlists, and full paginated artist discographies with synced lyrics and encyclopedia cards. Automatically suspends Bit-Perfect and UPnP on Spotify and restores your DAC afterward.",
+
     feat_upnp_title: "UPnP / DLNA Network Streaming",
-    feat_upnp_desc: "Stream both your local music library and streaming playback to any UPnP / DLNA compliant network receiver, streamer, or amplifier in lossless Hi-Res quality, with live transport control and real-time metadata.",
+    feat_upnp_desc: "Stream both your local music library and lossless streaming playback to any UPnP / DLNA compliant network receiver, streamer, or amplifier in lossless Hi-Res quality, with live transport control and real-time metadata.",
 
     feat_bitperfect_title: "Pure Bit-Perfect Audio & Native DSD",
     feat_bitperfect_desc: "Direct hardware output to your DAC via exclusive ALSA, negotiated with PipeWire so the system never loses the device. No resampling or dither, native DSD on capable DACs and volume handled by the DAC itself. The output selector always shows what really reaches it.",
 
     feat_lyrics_title: "Roon-Style Synced Lyrics",
-    feat_lyrics_desc: "Automatic real-time lyrics (LRC). Lines scroll smoothly centered on screen, past lyrics dim gently, and clicking any line jumps immediately to that exact second.",
+    feat_lyrics_desc: "Automatic real-time lyrics (LRC) across your local library, Qobuz, and Spotify. Active lines scroll smoothly centered on screen, past lyrics dim gently, and clicking any line jumps immediately to that exact second.",
 
-    feat_backdrop_title: "Light & Dark Themes Your Way",
-    feat_backdrop_desc: "Ten easy-on-the-eyes tones: Warm Paper and Obsidian by default, plus Slate, Graphite, Sage, Midnight, Espresso or OLED. And, if you like, the blurred artist photo behind your library.",
+    feat_backdrop_title: "Libadwaita Design & Ten Theme Tones",
+    feat_backdrop_desc: "Clean flat playback controls integrated natively with GNOME and ten easy-on-the-eyes tones: Warm Paper and Obsidian by default, plus Slate, Graphite, Sage, Midnight, Espresso or OLED, with optional artist backdrop blur.",
 
     feat_info_title: "Wikipedia & Discogs Insights",
     feat_info_desc: "Integrated tabs exploring the story behind the song, album, and artist: release year, label, musicians and producers credits, and liner notes, auto-translated to your language.",
@@ -234,7 +244,7 @@ const translations = {
     // Formats
     formats_eyebrow: "Studio Standards",
     formats_title: "Multi-Format Support",
-    formats_subtitle: "Seamlessly plays everyday audio formats as well as demanding Hi-Res studio master standards.",
+    formats_subtitle: "Seamlessly plays everyday audio formats, integrated streaming platforms, and demanding Hi-Res studio master standards.",
 
     // Download
     dl_title: "Download & Installation",
@@ -248,6 +258,7 @@ const translations = {
     fmt_wav: "(PCM sense compressió)",
     fmt_dsd: "(DSF / DFF — natiu en DAC compatibles)",
     fmt_qobuz: "(FLAC streaming fins a 24/192)",
+    fmt_spotify: "(streaming integrat 320 kbps)",
     fmt_upnp: "(receptors i streamers de xarxa)",
     dl_recommended: "Recomanat",
     dl_any_distro: "Qualsevol distribució Linux",
@@ -255,23 +266,23 @@ const translations = {
     dl_rpm_desc: "Integració completa amb el sistema per a Fedora 40/41/42+ i distribucions RPM.",
     dl_deb_desc: "Paquet deb estàndard amb resolució de dependències mitjançant apt.",
     dl_arch_desc: "Paquet binari optimitzat amb compressió zstandard per a pacman.",
-    dl_rpm_btn: "Descarregar .rpm (726 KB)",
-    dl_deb_btn: "Descarregar .deb (284 KB)",
-    dl_arch_btn: "Descarregar .pkg.tar.zst (339 KB)",
+    dl_rpm_btn: "Descarregar .rpm (764 KB)",
+    dl_deb_btn: "Descarregar .deb (295 KB)",
+    dl_arch_btn: "Descarregar .pkg.tar.zst (354 KB)",
     footer_tagline: "— Idea, disseny i direcció de Miguel Ángel Esteban",
     footer_ai_note: "Codi generat íntegrament amb IA mitjançant Antigravity (Google DeepMind).",
     footer_kofi: "☕ Dona'm argo! (Ko-fi)",
-    meta_description: "MyFlac és un reproductor de música audiòfil i gratuït per a Linux i GNOME: so bit-perfect, streaming oficial de Qobuz Hi-Res, emissió en xarxa UPnP / DLNA, DSD natiu, lletres sincronitzades i fitxes de Wikipedia i Discogs.",
-    btn_install: "Instal·lar MyFlac v0.2.7",
+    meta_description: "MyFlac és un reproductor de música audiòfil i gratuït per a Linux i GNOME: so bit-perfect, streaming integrat de Qobuz Hi-Res i Spotify, emissió en xarxa UPnP / DLNA, DSD natiu, lletres sincronitzades i fitxes de Wikipedia i Discogs.",
+    btn_install: "Instal·lar MyFlac v0.3.0",
     btn_install_sub: "Flatpak · actualitzacions automàtiques",
     btn_other_packages: "RPM · DEB · Arch Linux",
     install_hint: "S'obre a GNOME Programari o Discover. També des del terminal:",
     copy_btn: "Copiar",
     dl_flatpak_desc: "Instal·lació aïllada i segura, amb actualitzacions automàtiques des de GNOME Programari o Discover.",
     dl_flatpak_install: "Instal·lar amb actualitzacions automàtiques",
-    dl_flatpak_bundle: "o descarrega el paquet .flatpak (6.7 MB)",
+    dl_flatpak_bundle: "o descarrega el paquet .flatpak (11.8 MB)",
     page_title: "MyFlac — Reproductor de música Hi-Res i Bit-Perfect per a Linux",
-    meta_desc: "MyFlac és un reproductor audiòfil natiu per a GNOME i Linux amb so bit-perfect, catàleg oficial de Qobuz Hi-Res, emissió en xarxa UPnP / DLNA, lletres sincronitzades i disseny GTK4 / Libadwaita.",
+    meta_desc: "MyFlac és un reproductor audiòfil natiu per a GNOME i Linux amb so bit-perfect, streaming integrat de Qobuz Hi-Res i Spotify, emissió en xarxa UPnP / DLNA, lletres sincronitzades i disseny GTK4 / Libadwaita.",
 
     // Header
     nav_signal: "Ruta de Senyal",
@@ -283,9 +294,9 @@ const translations = {
     nav_kofi: "Dona'm argo!",
 
     // Hero
-    hero_badge: "Versió 0.2.7 • Streaming Oficial Qobuz Hi-Res i Emissió en Xarxa UPnP / DLNA",
-    hero_title: "La teva música local i streaming Hi-Res amb la màxima fidelitat",
-    hero_subtitle: "Un reproductor audiòfil modern per a Linux i GNOME. So bit-perfect directe al teu DAC, catàleg oficial de Qobuz en alta resolució, emissió en xarxa UPnP / DLNA als teus receptors i streamers de xarxa, lletres sincronitzades en temps real i fitxes de Wikipedia i Discogs.",
+    hero_badge: "Versió 0.3.0 • Qobuz Hi-Res, Spotify Integrat i Emissió en Xarxa UPnP / DLNA",
+    hero_title: "La teva música local i les teves plataformes de streaming amb la màxima fidelitat",
+    hero_subtitle: "Un reproductor audiòfil modern per a Linux i GNOME. So bit-perfect directe al teu DAC, streaming integrat de Qobuz Hi-Res i Spotify, emissió en xarxa UPnP / DLNA als teus receptors i streamers de xarxa, lletres sincronitzades en temps real i fitxes de Wikipedia i Discogs.",
     telemetry_upnp: "Streamers de Xarxa",
     btn_download: "Descarregar per a Linux",
     btn_github: "Codi a GitHub",
@@ -293,12 +304,12 @@ const translations = {
 
     // Signal Path
     signal_eyebrow: "Arquitectura d'Àudio",
-    signal_title: "Ruta de senyal transparent, de principi a fi",
-    signal_subtitle: "Cada mostra viatja intacta des de la teva biblioteca o des dels servidors de Qobuz fins als convertidors del teu DAC o el teu streamer de xarxa UPnP / DLNA.",
-    sig_node1_title: "Col·lecció Local i Qobuz Hi-Res",
-    sig_node1_desc: "Fitxers locals o en xarxa (SMB / NFS) en FLAC, WAV, AIFF, ALAC i DSD (DSF/DFF), juntament amb el catàleg oficial de Qobuz Studio Master fins a 24-bit / 192 kHz.",
-    sig_node2_title: "Motor Bit-Perfect i ReserveDevice1",
-    sig_node2_desc: "Negociació neta amb PipeWire / WirePlumber per D-Bus. Sense mesclador de programari, sense remostreig ni dither, i amb commutació automàtica de freqüència.",
+    signal_title: "Ruta de senyal transparent i intel·ligent segons cada font",
+    signal_subtitle: "Cada mostra sense pèrdues viatja intacta fins al teu DAC o streamer UPnP / DLNA, i en usar fonts amb compressió com Spotify el motor adapta la sortida automàticament i restaura el teu DAC exclusiu en tornar.",
+    sig_node1_title: "Col·lecció Local, Qobuz Hi-Res i Spotify",
+    sig_node1_desc: "Fitxers locals o en xarxa (SMB / NFS) en FLAC, WAV, AIFF, ALAC i DSD, catàleg oficial de Qobuz Studio Master fins a 24-bit / 192 kHz i exploració nativa de Spotify.",
+    sig_node2_title: "Motor Bit-Perfect i Gestió per Font",
+    sig_node2_desc: "Negociació neta amb PipeWire / WirePlumber per D-Bus. Sense remostreig ni dither en fonts sense pèrdues, i commutació automàtica intel·ligent en alternar amb Spotify.",
     sig_node3_title: "DAC per ALSA Exclusiu o UPnP / DLNA",
     sig_node3_desc: "Sortida directa per maquinari al DAC amb control de volum integrat, o enviament sense pèrdues per xarxa a qualsevol streamer, receptor o amplificador UPnP / DLNA.",
 
@@ -314,21 +325,25 @@ const translations = {
     about_subtitle: "Dissenyat pensant en qui estima escoltar música amb calma, apreciar cada instrument i gaudir d'una experiència visual a l'alçada del seu equip.",
 
     card_tag_new: "Destacat · Qobuz Studio Hi-Res",
+    card_tag_spotify: "Nou · v0.3.0",
     card_tag_upnp: "Àudio en Xarxa",
     feat_qobuz_title: "Streaming Oficial Qobuz Hi-Res",
     feat_qobuz_desc: "Accedeix al catàleg oficial de Qobuz en qualitat FLAC fins a 24-bit / 192 kHz directament des de MyFlac. Explora per gèneres, novetats i llançaments destacats, gestiona els teus àlbums preferits i reprodueix amb sortida Bit-Perfect en un sol clic.",
 
+    feat_spotify_title: "Spotify Integrat Natiu",
+    feat_spotify_desc: "Connecta el teu compte en un clic per OAuth i explora novetats, llistes destacades, les teves playlists i discografies completes paginades amb lletres sincronitzades i fitxes enciclopèdiques. Desactiva automàticament Bit-Perfect i sortides remotes a Spotify i restaura el teu DAC en tornar.",
+
     feat_upnp_title: "Emissió en Xarxa UPnP / DLNA",
-    feat_upnp_desc: "Envia tant la teva música local com les teves reproduccions en streaming a qualsevol receptor, amplificador o streamer de xarxa compatible amb UPnP / DLNA amb qualitat Hi-Res sense pèrdues i control de transport directe.",
+    feat_upnp_desc: "Envia la teva música local i les reproduccions en streaming sense pèrdues a qualsevol receptor, amplificador o streamer de xarxa compatible amb UPnP / DLNA amb qualitat Hi-Res i control de transport directe.",
 
     feat_bitperfect_title: "So Pur Bit-Perfect i DSD Natiu",
     feat_bitperfect_desc: "Accés directe per maquinari al teu DAC mitjançant ALSA exclusiu, negociat amb PipeWire sense que el sistema perdi el dispositiu. Sense remostreig ni dither, DSD natiu als DAC compatibles i volum controlat al mateix DAC. El selector et diu en tot moment què hi arriba realment.",
 
     feat_lyrics_title: "Lletres Sincronitzades estil Roon",
-    feat_lyrics_desc: "Descàrrega automàtica de lletres sincronitzades (LRC). El text avança vers a vers centrat en pantalla, s'atenua en passar i pots fer clic en qualsevol línia per saltar a aquell segon exacte.",
+    feat_lyrics_desc: "Descàrrega automàtica de lletres sincronitzades (LRC) per a la teva música local, Qobuz i Spotify. El text avança vers a vers centrat en pantalla, s'atenua en passar i pots fer clic en qualsevol línia per saltar a aquell segon exacte.",
 
-    feat_backdrop_title: "Temes Clars i Foscos al teu Gust",
-    feat_backdrop_desc: "Deu tons per llegir sense fatiga: Paper càlid i Obsidiana per defecte, més Pissarra, Grafit, Sàlvia, Mitjanit, Espresso o OLED. I, si vols, la foto de l'artista desenfocada darrere la teva biblioteca.",
+    feat_backdrop_title: "Disseny Libadwaita i Deu Tons de Tema",
+    feat_backdrop_desc: "Controls de transport plans integrats nativament amb GNOME i deu tons pensats per llegir sense fatiga: Paper càlid i Obsidiana per defecte, més Pissarra, Grafit, Sàlvia, Mitjanit, Espresso o OLED, amb fons opcional de l'artista.",
 
     feat_info_title: "Fitxes de Wikipedia i Discogs",
     feat_info_desc: "Pestanyes integrades per explorar la història del tema, el disc i l'artista: any, segell, crèdits de músics i productors, i notes d'edició, traduïdes automàticament al teu idioma.",
@@ -352,7 +367,7 @@ const translations = {
     // Formats
     formats_eyebrow: "Estàndards d'Estudi",
     formats_title: "Suport Multiformat",
-    formats_subtitle: "Reprodueix amb total facilitat els formats d'àudio més populars i els estàndards Hi-Res més exigents.",
+    formats_subtitle: "Reprodueix amb total facilitat els formats d'àudio més populars, les plataformes de streaming integrades i els estàndards Hi-Res més exigents.",
 
     // Download
     dl_title: "Descàrrega i Instal·lació",

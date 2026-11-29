@@ -2184,6 +2184,166 @@ STRINGS: dict[str, dict[str, str]] = {
         "en": "Browse and listen to TIDAL",
         "ca": "Explorar i escoltar TIDAL",
     },
+    "nav.spotify": {
+        "es": "Spotify",
+        "en": "Spotify",
+        "ca": "Spotify",
+    },
+    "nav.spotify_tooltip": {
+        "es": "Explorar y escuchar Spotify",
+        "en": "Browse and listen to Spotify",
+        "ca": "Explorar i escoltar Spotify",
+    },
+    "setup.continue_spotify": {
+        "es": "Explorar Spotify",
+        "en": "Explore Spotify",
+        "ca": "Explorar Spotify",
+    },
+    "spotify.account.connected_btn": {
+        "es": "Conectado a Spotify",
+        "en": "Connected to Spotify",
+        "ca": "Connectat a Spotify",
+    },
+    "spotify.account.connected_tooltip": {
+        "es": "Gestionar cuenta de Spotify ({user})",
+        "en": "Manage Spotify account ({user})",
+        "ca": "Gestionar compte de Spotify ({user})",
+    },
+    "spotify.account.login_tooltip": {
+        "es": "Iniciar sesión en Spotify",
+        "en": "Log in to Spotify",
+        "ca": "Iniciar sessió a Spotify",
+    },
+    "spotify.badge_tooltip": {
+        "es": "Transmisión Spotify (Lossy 320k)",
+        "en": "Spotify stream (Lossy 320k)",
+        "ca": "Transmissió Spotify (Lossy 320k)",
+    },
+    "spotify.connect_btn": {
+        "es": "Conectar con Spotify",
+        "en": "Connect with Spotify",
+        "ca": "Connectar amb Spotify",
+    },
+    "spotify.login_required_title": {
+        "es": "Conecta tu cuenta de Spotify",
+        "en": "Connect your Spotify account",
+        "ca": "Connecta el teu compte de Spotify",
+    },
+    "spotify.login_required_desc": {
+        "es": "Inicia sesión con tu cuenta de Spotify para explorar novedades, listas destacadas, tus playlists y reproducir en streaming directamente en MyFlac.",
+        "en": "Log in with your Spotify account to explore new releases, featured playlists, your library and stream directly in MyFlac.",
+        "ca": "Inicia sessió amb el teu compte de Spotify per explorar novetats, llistes destacades, les teves playlists i reproduir en streaming directament a MyFlac.",
+    },
+    "spotify.search_placeholder": {
+        "es": "Buscar artistas, álbumes o canciones en Spotify...",
+        "en": "Search artists, albums or tracks on Spotify...",
+        "ca": "Cercar artistes, àlbums o cançons a Spotify...",
+    },
+    "spotify.manual_token_btn": {
+        "es": "Configuración de cuenta...",
+        "en": "Account configuration...",
+        "ca": "Configuració del compte...",
+    },
+    "spotify.cat.new_releases": {
+        "es": "Novedades",
+        "en": "New Releases",
+        "ca": "Novetats",
+    },
+    "spotify.cat.featured": {
+        "es": "Listas destacadas",
+        "en": "Featured Playlists",
+        "ca": "Llistes destacades",
+    },
+    "spotify.cat.my_playlists": {
+        "es": "Tus playlists",
+        "en": "Your Playlists",
+        "ca": "Les teves playlists",
+    },
+    "spotify.dialog.title": {
+        "es": "Conectar Spotify",
+        "en": "Connect Spotify",
+        "ca": "Connectar Spotify",
+    },
+    "spotify.dialog.account_title": {
+        "es": "Cuenta de Spotify",
+        "en": "Spotify Account",
+        "ca": "Compte de Spotify",
+    },
+    "spotify.dialog.login_group": {
+        "es": "Inicio de sesión",
+        "en": "Sign In",
+        "ca": "Inici de sessió",
+    },
+    "spotify.dialog.login_help": {
+        "es": "Pulsa para abrir el navegador web e iniciar sesión con tu cuenta de Spotify.",
+        "en": "Click to open the web browser and log in with your Spotify account.",
+        "ca": "Prem per obrir el navegador web i iniciar sessió amb el teu compte de Spotify.",
+    },
+    "spotify.dialog.login_btn": {
+        "es": "Iniciar sesión en el navegador",
+        "en": "Log in via browser",
+        "ca": "Iniciar sessió al navegador",
+    },
+    "spotify.dialog.waiting_browser": {
+        "es": "Esperando autorización en el navegador...",
+        "en": "Waiting for browser authorization...",
+        "ca": "Esperant autorització al navegador...",
+    },
+    "spotify.dialog.user_pass_group": {
+        "es": "Credenciales Spotifyd (opcional)",
+        "en": "Spotifyd Credentials (optional)",
+        "ca": "Credencials Spotifyd (opcional)",
+    },
+    "spotify.dialog.save_credentials_btn": {
+        "es": "Guardar credenciales",
+        "en": "Save credentials",
+        "ca": "Desar credencials",
+    },
+    "spotify.dialog.credentials_saved": {
+        "es": "Credenciales guardadas correctamente",
+        "en": "Credentials saved successfully",
+        "ca": "Credencials desades correctament",
+    },
+    "spotify.dialog.app_group": {
+        "es": "Credenciales de Spotify Developer (opcional)",
+        "en": "Spotify Developer Credentials (optional)",
+        "ca": "Credencials de Spotify Developer (opcional)",
+    },
+    "spotify.dialog.app_help": {
+        "es": "Si lo prefieres, puedes usar tu propio Client ID y Client Secret de Spotify Developer Dashboard.",
+        "en": "If preferred, you can use your own Client ID and Client Secret from Spotify Developer Dashboard.",
+        "ca": "Si ho prefereixes, pots utilitzar el teu propi Client ID i Client Secret de Spotify Developer Dashboard.",
+    },
+    "spotify.dialog.client_id": {
+        "es": "Client ID",
+        "en": "Client ID",
+        "ca": "Client ID",
+    },
+    "spotify.dialog.client_secret": {
+        "es": "Client Secret",
+        "en": "Client Secret",
+        "ca": "Client Secret",
+    },
+    "spotify.dialog.redirect_uri": {
+        "es": "Redirect URI",
+        "en": "Redirect URI",
+        "ca": "Redirect URI",
+    },
+    "spotify.dialog.status_group": {
+        "es": "Estado de la cuenta",
+        "en": "Account Status",
+        "ca": "Estat del compte",
+    },
+    "spotify.dialog.logout_btn": {
+        "es": "Cerrar sesión",
+        "en": "Log Out",
+        "ca": "Tancar sessió",
+    },
+    "spotify.err.stream_unavailable": {
+        "es": "No se pudo reproducir «{title}» desde Spotify: {error}",
+        "en": "Could not stream “{title}” from Spotify: {error}",
+        "ca": "No s'ha pogut reproduir «{title}» des de Spotify: {error}",
+    },
     "tidal.sample_app_tier": {
         "es": "TIDAL solo da un fragmento de «{title}» porque la app de MyFlac está aún en el nivel de pruebas («Third party»). Tu suscripción no es el problema: hay que pedir a TIDAL el acceso de producción en developer.tidal.com.",
         "en": "TIDAL only provides a preview of “{title}” because the MyFlac app is still on the test tier (“Third party”). Your subscription is not the problem: production access must be requested from TIDAL at developer.tidal.com.",
@@ -2213,6 +2373,11 @@ STRINGS: dict[str, dict[str, str]] = {
         "es": "Próximamente",
         "en": "Coming soon",
         "ca": "Pròximament",
+    },
+    "prefs.spotify_desc": {
+        "es": "Explorar y escuchar Spotify (Lossy 320k). Si lo desactivas, desaparece de MyFlac.",
+        "en": "Browse and listen to Spotify (Lossy 320k). If disabled, it disappears from MyFlac.",
+        "ca": "Explorar i escoltar Spotify (Lossy 320k). Si el desactives, desapareix de MyFlac.",
     },
     "qobuz.booklet.score": {
         "es": "Partitura",

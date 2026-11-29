@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MyFlac — Reproductor de música Hi-Res y Bit-Perfect para Linux</title>
-  <meta name="description" content="MyFlac es un reproductor de música audiófilo y gratuito para Linux y GNOME: sonido bit-perfect, streaming oficial de Qobuz Hi-Res, emisión en red UPnP / DLNA, DSD nativo, letras sincronizadas y fichas de Wikipedia y Discogs.">
+  <meta name="description" content="MyFlac es un reproductor de música audiófilo y gratuito para Linux y GNOME: sonido bit-perfect, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA, DSD nativo, letras sincronizadas y fichas de Wikipedia y Discogs.">
   <!-- Buscadores: dirección canónica, versiones por idioma y ficha de aplicación -->
   <link rel="canonical" href="https://maestebanc.github.io/MyFlac/">
   <link rel="alternate" hreflang="es" href="https://maestebanc.github.io/MyFlac/">
   <link rel="alternate" hreflang="en" href="https://maestebanc.github.io/MyFlac/en/">
   <link rel="alternate" hreflang="ca" href="https://maestebanc.github.io/MyFlac/ca/">
   <link rel="alternate" hreflang="x-default" href="https://maestebanc.github.io/MyFlac/en/">
-  <meta name="keywords" content="reproductor de música Linux, bit-perfect, Qobuz, UPnP, DLNA, DSD nativo, FLAC, Hi-Res, audiófilo, DAC, GNOME, GTK4, Libadwaita, Flatpak, PipeWire, ALSA">
+  <meta name="keywords" content="reproductor de música Linux, bit-perfect, Qobuz, Spotify, UPnP, DLNA, DSD nativo, FLAC, Hi-Res, audiófilo, DAC, GNOME, GTK4, Libadwaita, Flatpak, PipeWire, ALSA">
   <meta name="author" content="Miguel Angel Esteban">
   <meta name="robots" content="index, follow">
   <meta name="google-site-verification" content="VkoIGFAX1H_xr_B3RrxuAwMoASh3KFmEpVww2xi6n8g">
@@ -20,11 +20,11 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "MyFlac",
-  "description": "Reproductor de música audiófilo para Linux y GNOME: sonido bit-perfect por ALSA exclusivo, streaming oficial de Qobuz Hi-Res, emisión en red UPnP / DLNA, DSD nativo, volumen por hardware del DAC, letras sincronizadas y fichas de Wikipedia y Discogs.",
+  "description": "Reproductor de música audiófilo para Linux y GNOME: sonido bit-perfect por ALSA exclusivo, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA, DSD nativo, volumen por hardware del DAC, letras sincronizadas y fichas de Wikipedia y Discogs.",
   "applicationCategory": "MultimediaApplication",
   "applicationSubCategory": "Music player",
   "operatingSystem": "Linux",
-  "softwareVersion": "0.2.7",
+  "softwareVersion": "0.3.0",
   "url": "https://maestebanc.github.io/MyFlac/",
   "downloadUrl": "https://maestebanc.github.io/MyFlac/myflac.flatpakref",
   "installUrl": "https://maestebanc.github.io/MyFlac/myflac.flatpakref",
@@ -67,7 +67,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=0.2.7">
+  <link rel="stylesheet" href="style.css?v=0.3.0">
 
   <!-- Open Graph / WhatsApp / Facebook -->
   <meta property="og:type" content="website">
@@ -75,7 +75,7 @@
   <meta property="og:site_name" content="MyFlac">
   <meta property="og:url" content="https://maestebanc.github.io/MyFlac/">
   <meta property="og:title" content="MyFlac — Reproductor de música Hi-Res y Bit-Perfect para Linux">
-  <meta property="og:description" content="Reproductor audiófilo nativo GTK4/Libadwaita con sonido bit-perfect, streaming oficial de Qobuz Hi-Res, emisión en red UPnP / DLNA, DSD nativo, volumen del DAC y letras sincronizadas.">
+  <meta property="og:description" content="Reproductor audiófilo nativo GTK4/Libadwaita con sonido bit-perfect, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA, DSD nativo, volumen del DAC y letras sincronizadas.">
   <meta property="og:image" content="https://maestebanc.github.io/MyFlac/assets/og-preview.jpg">
   <meta property="og:image:secure_url" content="https://maestebanc.github.io/MyFlac/assets/og-preview.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -86,7 +86,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://maestebanc.github.io/MyFlac/">
   <meta name="twitter:title" content="MyFlac — Reproductor de música Hi-Res y Bit-Perfect para Linux">
-  <meta name="twitter:description" content="Reproductor audiófilo nativo GTK4/Libadwaita con sonido bit-perfect, streaming oficial de Qobuz Hi-Res, emisión en red UPnP / DLNA, DSD nativo, volumen del DAC y letras sincronizadas.">
+  <meta name="twitter:description" content="Reproductor audiófilo nativo GTK4/Libadwaita con sonido bit-perfect, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA, DSD nativo, volumen del DAC y letras sincronizadas.">
   <meta name="twitter:image" content="https://maestebanc.github.io/MyFlac/assets/og-preview.jpg">
 </head>
 <body>
@@ -105,7 +105,7 @@
           <img src="assets/icon.svg" alt="MyFlac Logo" class="brand-icon" width="34" height="34">
         </span>
         <span class="brand-name">MyFlac</span>
-        <span class="version-badge">v0.2.7</span>
+        <span class="version-badge">v0.3.0</span>
       </a>
 
       <nav class="nav-menu" id="navMenu">
@@ -168,15 +168,15 @@
       <div class="container hero-container">
         <div class="hero-badge">
           <span class="badge-dot"></span>
-          <span data-i18n="hero_badge">Versión 0.2.7 • Streaming Oficial Qobuz Hi-Res y Emisión en Red UPnP / DLNA</span>
+          <span data-i18n="hero_badge">Versión 0.3.0 • Qobuz Hi-Res, Spotify Integrado y Emisión en Red UPnP / DLNA</span>
         </div>
 
         <h1 class="hero-title" data-i18n="hero_title">
-          Tu música local y streaming Hi-Res con máxima fidelidad
+          Tu música local y tus plataformas de streaming con máxima fidelidad
         </h1>
 
         <p class="hero-subtitle" data-i18n="hero_subtitle">
-          Un reproductor audiófilo moderno para Linux y GNOME. Sonido bit-perfect directo a tu DAC, catálogo oficial de Qobuz en alta resolución, emisión en red UPnP / DLNA a tus receptores y streamers de audio, letras sincronizadas en tiempo real y fichas de Wikipedia y Discogs.
+          Un reproductor audiófilo moderno para Linux y GNOME. Sonido bit-perfect directo a tu DAC, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA a tus receptores y streamers, letras sincronizadas en tiempo real y fichas de Wikipedia y Discogs.
         </p>
 
         <!-- Telemetry / Audio Specs Bar -->
@@ -189,8 +189,8 @@
           <div class="telemetry-sep"></div>
           <div class="telemetry-item">
             <span class="telemetry-dot dot-blue"></span>
-            <span class="telemetry-label">Qobuz Studio</span>
-            <span class="telemetry-val">FLAC 24-bit / 192 kHz</span>
+            <span class="telemetry-label">Qobuz &amp; Spotify</span>
+            <span class="telemetry-val">24/192 FLAC · 320k</span>
           </div>
           <div class="telemetry-sep"></div>
           <div class="telemetry-item">
@@ -214,7 +214,7 @@
               <line x1="12" y1="15" x2="12" y2="3"></line>
             </svg>
             <span class="btn-install-text">
-              <span data-i18n="btn_install">Instalar MyFlac v0.2.7</span>
+              <span data-i18n="btn_install">Instalar MyFlac v0.3.0</span>
               <small data-i18n="btn_install_sub">Flatpak · actualizaciones automáticas</small>
             </span>
           </a>
@@ -337,9 +337,9 @@
       <div class="container">
         <div class="section-header">
           <span class="section-eyebrow" data-i18n="signal_eyebrow">Arquitectura de Audio</span>
-          <h2 class="section-title" data-i18n="signal_title">Ruta de señal transparente, de principio a fin</h2>
+          <h2 class="section-title" data-i18n="signal_title">Ruta de señal transparente e inteligente según cada fuente</h2>
           <p class="section-subtitle" data-i18n="signal_subtitle">
-            Cada muestra viaja intacta desde tu biblioteca o desde los servidores de Qobuz hasta los conversores de tu DAC o tu streamer de red UPnP / DLNA.
+            Cada muestra sin pérdidas viaja intacta hasta tu DAC o tu streamer UPnP / DLNA, y al usar fuentes con compresión como Spotify el motor adapta la salida automáticamente y restaura tu DAC exclusivo al volver.
           </p>
         </div>
 
@@ -347,14 +347,15 @@
           <!-- Stage 1: Sources -->
           <div class="signal-node">
             <div class="node-step">STAGE 01 · SOURCE</div>
-            <h3 class="node-title" data-i18n="sig_node1_title">Colección Local y Qobuz Hi-Res</h3>
+            <h3 class="node-title" data-i18n="sig_node1_title">Colección Local, Qobuz Hi-Res y Spotify</h3>
             <p class="node-desc" data-i18n="sig_node1_desc">
-              Archivos locales o en red (SMB / NFS) en FLAC, WAV, AIFF, ALAC y DSD (DSF/DFF), junto al catálogo oficial de Qobuz Studio Master hasta 24-bit / 192 kHz.
+              Archivos locales o en red (SMB / NFS) en FLAC, WAV, AIFF, ALAC y DSD, catálogo oficial de Qobuz Studio Master hasta 24-bit / 192 kHz y exploración nativa de Spotify.
             </p>
             <div class="node-tags">
               <span>FLAC 24/384</span>
               <span>DSD64 / DSD128</span>
               <span>Qobuz 24/192</span>
+              <span>Spotify 320k</span>
             </div>
           </div>
 
@@ -366,13 +367,14 @@
           <!-- Stage 2: Engine -->
           <div class="signal-node node-active">
             <div class="node-step">STAGE 02 · ENGINE</div>
-            <h3 class="node-title" data-i18n="sig_node2_title">Motor Bit-Perfect &amp; ReserveDevice1</h3>
+            <h3 class="node-title" data-i18n="sig_node2_title">Motor Bit-Perfect y Gestión por Fuente</h3>
             <p class="node-desc" data-i18n="sig_node2_desc">
-              Negociación limpia con PipeWire / WirePlumber por D-Bus. Sin mezclador de software, sin remuestreo ni dither, y con conmutación automática de frecuencia de muestreo.
+              Negociación limpia con PipeWire / WirePlumber por D-Bus. Sin remuestreo ni dither en fuentes sin pérdidas, y conmutación automática inteligente al alternar con Spotify.
             </p>
             <div class="node-tags">
               <span>No Resampling</span>
               <span>ReserveDevice1</span>
+              <span>Smart Source Sync</span>
               <span>Osciloscopio 60 fps</span>
             </div>
           </div>
@@ -434,6 +436,25 @@
             </div>
           </div>
 
+          <!-- Card Spotify (New in v0.3.0) -->
+          <div class="feature-card highlight-spotify">
+            <div class="card-top-row">
+              <div class="feature-icon icon-spotify">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M8 11.5c2.8-1 5.8-.8 8.3.6"></path>
+                  <path d="M8.7 14.5c2.2-.8 4.6-.6 6.5.5"></path>
+                  <path d="M7.5 8.5c3.4-1.2 7.2-.9 10.2.8"></path>
+                </svg>
+              </div>
+              <div class="card-tag-new tag-spotify" data-i18n="card_tag_spotify">Nuevo · v0.3.0</div>
+            </div>
+            <h3 class="feature-title" data-i18n="feat_spotify_title">Spotify Integrado Nativo</h3>
+            <p class="feature-desc" data-i18n="feat_spotify_desc">
+              Conecta tu cuenta en un clic por OAuth y explora novedades, listas destacadas, tus playlists y discografías completas paginadas con letras sincronizadas y fichas enciclopédicas. Desactiva automáticamente Bit-Perfect y salidas remotas en Spotify y restaura tu DAC al volver.
+            </p>
+          </div>
+
           <!-- Card UPnP / DLNA -->
           <div class="feature-card highlight-upnp">
             <div class="card-top-row">
@@ -449,12 +470,12 @@
             </div>
             <h3 class="feature-title" data-i18n="feat_upnp_title">Emisión en Red UPnP / DLNA</h3>
             <p class="feature-desc" data-i18n="feat_upnp_desc">
-              Envía tanto tu música local como tus reproducciones de streaming a cualquier receptor, amplificador o streamer de red compatible con UPnP / DLNA en calidad Hi-Res sin pérdidas, con control de transporte e información en tiempo real.
+              Envía tu música local y tus reproducciones de streaming sin pérdidas a cualquier receptor, amplificador o streamer de red compatible con UPnP / DLNA en calidad Hi-Res, con control de transporte e información en tiempo real.
             </p>
           </div>
 
-          <!-- Card Bit-Perfect -->
-          <div class="feature-card">
+          <!-- Card Bit-Perfect (Bento Wide) -->
+          <div class="feature-card bento-wide">
             <div class="feature-icon icon-amber">
               <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
@@ -462,12 +483,18 @@
             </div>
             <h3 class="feature-title" data-i18n="feat_bitperfect_title">Sonido Puro Bit-Perfect y DSD Nativo</h3>
             <p class="feature-desc" data-i18n="feat_bitperfect_desc">
-              Acceso directo por hardware a tu DAC mediante ALSA exclusivo, negociado con PipeWire sin que el sistema pierda el dispositivo. Sin remuestreo ni dither, DSD nativo en DAC compatibles y volumen controlado en el propio DAC. El selector te dice en todo momento qué llega realmente.
+              Acceso directo por hardware a tu DAC mediante ALSA exclusivo, negociado con PipeWire sin que el sistema pierda el dispositivo. Sin remuestreo ni dither, DSD nativo en DAC compatibles y volumen controlado en el propio DAC. El selector te indica en todo momento qué llega realmente.
             </p>
+            <div class="feature-specs">
+              <span>ALSA hw: 0 dB</span>
+              <span>DSD_U32_BE Nativo</span>
+              <span>Volumen Hardware DAC</span>
+              <span>ReserveDevice1</span>
+            </div>
           </div>
 
-          <!-- Card Lyrics -->
-          <div class="feature-card">
+          <!-- Card Lyrics (Bento Wide) -->
+          <div class="feature-card bento-wide">
             <div class="feature-icon icon-orange">
               <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
@@ -477,8 +504,13 @@
             </div>
             <h3 class="feature-title" data-i18n="feat_lyrics_title">Letras Sincronizadas estilo Roon</h3>
             <p class="feature-desc" data-i18n="feat_lyrics_desc">
-              Descarga automática de letras sincronizadas (LRC). El texto avanza verso a verso centrado en pantalla, se atenúa al pasar y puedes hacer clic en cualquier línea para saltar a ese segundo exacto.
+              Descarga automática de letras sincronizadas (LRC) para tu música local, Qobuz y Spotify. El verso activo destaca con desplazamiento suave centrado en pantalla y puedes hacer clic en cualquier línea para saltar a ese segundo exacto.
             </p>
+            <div class="feature-specs">
+              <span>LRCLIB Auto-Sync</span>
+              <span>Salto Interactivo</span>
+              <span>Scroll Suave</span>
+            </div>
           </div>
 
           <!-- Card Info Wikipedia & Discogs -->
@@ -496,7 +528,7 @@
             </p>
           </div>
 
-          <!-- Card Themes -->
+          <!-- Card Themes & Libadwaita -->
           <div class="feature-card">
             <div class="feature-icon icon-purple">
               <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -505,9 +537,9 @@
                 <polyline points="21 15 16 10 5 21"></polyline>
               </svg>
             </div>
-            <h3 class="feature-title" data-i18n="feat_backdrop_title">Temas Claros y Oscuros a tu Gusto</h3>
+            <h3 class="feature-title" data-i18n="feat_backdrop_title">Diseño Libadwaita y Diez Tonos de Tema</h3>
             <p class="feature-desc" data-i18n="feat_backdrop_desc">
-              Diez tonos para leer sin fatiga: Papel cálido y Obsidiana por defecto, más Pizarra, Grafito, Salvia, Medianoche, Espresso u OLED. Y, si quieres, la foto del artista desenfocada detrás de tu biblioteca.
+              Controles de transporte planos integrados nativamente con GNOME y diez tonos pensados para leer sin fatiga: Papel cálido y Obsidiana por defecto, más Pizarra, Grafito, Salvia, Medianoche, Espresso u OLED, con fondo opcional del artista.
             </p>
           </div>
 
@@ -550,12 +582,13 @@
           <span class="section-eyebrow" data-i18n="formats_eyebrow">Estándares de Estudio</span>
           <h2 class="section-title" data-i18n="formats_title">Soporte Multiformato</h2>
           <p class="section-subtitle" data-i18n="formats_subtitle">
-            Reproduce con total soltura los formatos de audio más populares y los estándares Hi-Res más exigentes.
+            Reproduce con total soltura los formatos de audio más populares, tus plataformas de streaming y los estándares Hi-Res más exigentes.
           </p>
         </div>
 
         <div class="formats-pills">
           <span class="format-pill qobuz-pill"><strong>Qobuz Hi-Res</strong> <span data-i18n="fmt_qobuz">(FLAC streaming hasta 24/192)</span></span>
+          <span class="format-pill spotify-pill"><strong>Spotify</strong> <span data-i18n="fmt_spotify">(streaming integrado 320 kbps)</span></span>
           <span class="format-pill upnp-pill"><strong>UPnP / DLNA</strong> <span data-i18n="fmt_upnp">(receptores y streamers de red)</span></span>
           <span class="format-pill"><strong>FLAC</strong> <span data-i18n="fmt_flac">(hasta 24-bit / 384 kHz)</span></span>
           <span class="format-pill"><strong>WAV</strong> &amp; <strong>AIFF</strong> <span data-i18n="fmt_wav">(PCM sin compresión)</span></span>
@@ -573,7 +606,7 @@
     <section class="download-section" id="download">
       <div class="container">
         <div class="section-header">
-          <span class="section-eyebrow">RELEASE v0.2.7</span>
+          <span class="section-eyebrow">RELEASE v0.3.0</span>
           <h2 class="section-title" data-i18n="dl_title">Descarga e Instalación</h2>
           <p class="section-subtitle" data-i18n="dl_subtitle">
             Elige el paquete adecuado para tu distribución GNU/Linux.
@@ -599,8 +632,8 @@
             <a href="myflac.flatpakref" type="application/vnd.flatpak.ref" class="btn btn-primary btn-block" data-i18n="dl_flatpak_install">
               Instalar con actualizaciones automáticas
             </a>
-            <a href="https://github.com/maestebanc/MyFlac/releases/download/v0.2.7/myflac-0.2.7.flatpak" class="dl-alt-link" data-i18n="dl_flatpak_bundle">
-              o descarga el paquete .flatpak (6.7 MB)
+            <a href="https://github.com/maestebanc/MyFlac/releases/download/v0.3.0/myflac-0.3.0.flatpak" class="dl-alt-link" data-i18n="dl_flatpak_bundle">
+              o descarga el paquete .flatpak (11.8 MB)
             </a>
           </div>
 
@@ -615,11 +648,11 @@
             </div>
             <p class="dl-desc" data-i18n="dl_rpm_desc">Integración completa con el sistema para Fedora 40/41/42+ y distribuciones RPM.</p>
             <div class="code-box">
-              <code>sudo dnf install ./myflac-0.2.7-1.noarch.rpm</code>
-              <button class="code-copy-btn" data-copy="sudo dnf install ./myflac-0.2.7-1.noarch.rpm" title="Copiar comando" data-i18n="copy_btn">Copiar</button>
+              <code>sudo dnf install ./myflac-0.3.0-1.noarch.rpm</code>
+              <button class="code-copy-btn" data-copy="sudo dnf install ./myflac-0.3.0-1.noarch.rpm" title="Copiar comando" data-i18n="copy_btn">Copiar</button>
             </div>
-            <a href="https://github.com/maestebanc/MyFlac/releases/download/v0.2.7/myflac-0.2.7-1.noarch.rpm" class="btn btn-secondary btn-block" data-i18n="dl_rpm_btn">
-              Descargar .rpm (726 KB)
+            <a href="https://github.com/maestebanc/MyFlac/releases/download/v0.3.0/myflac-0.3.0-1.noarch.rpm" class="btn btn-secondary btn-block" data-i18n="dl_rpm_btn">
+              Descargar .rpm (764 KB)
             </a>
           </div>
 
@@ -634,11 +667,11 @@
             </div>
             <p class="dl-desc" data-i18n="dl_deb_desc">Paquete deb estándar con resolución de dependencias mediante apt.</p>
             <div class="code-box">
-              <code>sudo apt install ./myflac_0.2.7-1_all.deb</code>
-              <button class="code-copy-btn" data-copy="sudo apt install ./myflac_0.2.7-1_all.deb" title="Copiar comando" data-i18n="copy_btn">Copiar</button>
+              <code>sudo apt install ./myflac_0.3.0-1_all.deb</code>
+              <button class="code-copy-btn" data-copy="sudo apt install ./myflac_0.3.0-1_all.deb" title="Copiar comando" data-i18n="copy_btn">Copiar</button>
             </div>
-            <a href="https://github.com/maestebanc/MyFlac/releases/download/v0.2.7/myflac_0.2.7-1_all.deb" class="btn btn-secondary btn-block" data-i18n="dl_deb_btn">
-              Descargar .deb (284 KB)
+            <a href="https://github.com/maestebanc/MyFlac/releases/download/v0.3.0/myflac_0.3.0-1_all.deb" class="btn btn-secondary btn-block" data-i18n="dl_deb_btn">
+              Descargar .deb (295 KB)
             </a>
           </div>
 
@@ -653,11 +686,11 @@
             </div>
             <p class="dl-desc" data-i18n="dl_arch_desc">Paquete binario optimizado con compresión zstandard para pacman.</p>
             <div class="code-box">
-              <code>sudo pacman -U myflac-0.2.7-1-any.pkg.tar.zst</code>
-              <button class="code-copy-btn" data-copy="sudo pacman -U myflac-0.2.7-1-any.pkg.tar.zst" title="Copiar comando" data-i18n="copy_btn">Copiar</button>
+              <code>sudo pacman -U myflac-0.3.0-1-any.pkg.tar.zst</code>
+              <button class="code-copy-btn" data-copy="sudo pacman -U myflac-0.3.0-1-any.pkg.tar.zst" title="Copiar comando" data-i18n="copy_btn">Copiar</button>
             </div>
-            <a href="https://github.com/maestebanc/MyFlac/releases/download/v0.2.7/myflac-0.2.7-1-any.pkg.tar.zst" class="btn btn-secondary btn-block" data-i18n="dl_arch_btn">
-              Descargar .pkg.tar.zst (339 KB)
+            <a href="https://github.com/maestebanc/MyFlac/releases/download/v0.3.0/myflac-0.3.0-1-any.pkg.tar.zst" class="btn btn-secondary btn-block" data-i18n="dl_arch_btn">
+              Descargar .pkg.tar.zst (354 KB)
             </a>
           </div>
         </div>

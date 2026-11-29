@@ -9,7 +9,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk
 
-from ..config import TIDAL_AVAILABLE, save_config
+from ..config import SPOTIFY_AVAILABLE, TIDAL_AVAILABLE, save_config
 from ..library.db import LibraryDB
 from ..library.scanner import LibraryScanner
 from ..logger import get_logger
@@ -109,6 +109,13 @@ class PreferencesDialog(Adw.PreferencesWindow):
             self.tidal_row.set_active(False)
             self.tidal_row.set_sensitive(False)
         self.group_streaming.add(self.tidal_row)
+        if SPOTIFY_AVAILABLE:
+            self.spotify_row = Adw.SwitchRow()
+            self.spotify_row.set_title("Spotify")
+            self.spotify_row.set_subtitle(i18n.t("prefs.spotify_desc"))
+            self.spotify_row.set_active(self.cfg.get("spotify_enabled", True))
+            self.spotify_row.connect("notify::active", self._on_service_changed, "spotify_enabled")
+            self.group_streaming.add(self.spotify_row)
         self.page_general.add(self.group_streaming)
 
         self.add(self.page_general)

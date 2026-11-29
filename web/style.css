@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MyFlac — Official Landing Page Stylesheet (v0.2.7 Audiophile Edition)
+   MyFlac — Official Landing Page Stylesheet (v0.3.0 Audiophile Edition)
    Editorial Hi-Fi Precision · GNOME Libadwaita · Obsidian & Warm Paper Themes
    ========================================================================== */
 
@@ -1170,6 +1170,30 @@ section {
   background: linear-gradient(145deg, var(--bg-card-solid) 0%, rgba(53, 132, 228, 0.09) 100%);
 }
 
+.feature-card.highlight-spotify {
+  border-color: rgba(29, 185, 84, 0.36);
+  background: linear-gradient(145deg, var(--bg-card-solid) 0%, rgba(29, 185, 84, 0.08) 100%);
+}
+
+.icon-spotify {
+  background: rgba(29, 185, 84, 0.15);
+  color: #1ed760;
+}
+
+[data-theme="light"] .icon-spotify {
+  color: #169c46;
+}
+
+.card-tag-new.tag-spotify {
+  background: rgba(29, 185, 84, 0.14);
+  color: #1ed760;
+  border-color: rgba(29, 185, 84, 0.32);
+}
+
+[data-theme="light"] .card-tag-new.tag-spotify {
+  color: #158f40;
+}
+
 .feature-card.highlight-upnp {
   border-color: rgba(51, 209, 122, 0.28);
   background: linear-gradient(145deg, var(--bg-card-solid) 0%, rgba(51, 209, 122, 0.06) 100%);
@@ -1224,6 +1248,11 @@ section {
 .format-pill.qobuz-pill {
   border-color: rgba(53, 132, 228, 0.4);
   background-color: rgba(53, 132, 228, 0.1);
+}
+
+.format-pill.spotify-pill {
+  border-color: rgba(29, 185, 84, 0.4);
+  background-color: rgba(29, 185, 84, 0.1);
 }
 
 .format-pill.upnp-pill {

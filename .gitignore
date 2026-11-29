@@ -21,3 +21,6 @@ packaging/dist/
 web/en/
 web/ca/
 web/sitemap.xml
+
+# Binarios locales descargados para pruebas (spotifyd, etc.)
+.bin/

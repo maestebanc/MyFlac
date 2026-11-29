@@ -52,7 +52,7 @@ LAUNCHER
     cp "$REPO_ROOT/data/icons/hicolor/scalable/apps/com.maestebanc.MyFlac.svg" \
        "$WORK/usr/share/icons/hicolor/scalable/apps/"
     mkdir -p "$WORK/usr/share/icons/hicolor/symbolic/apps"
-    cp "$REPO_ROOT/data/icons/hicolor/symbolic/apps/com.maestebanc.MyFlac-symbolic.svg" \
+    cp "$REPO_ROOT/data/icons/hicolor/symbolic/apps/"*.svg \
        "$WORK/usr/share/icons/hicolor/symbolic/apps/"
     mkdir -p "$WORK/usr/share/icons/hicolor/symbolic/actions"
     cp "$REPO_ROOT/data/icons/hicolor/symbolic/actions/"*.svg \
@@ -87,6 +87,7 @@ optdepend = gst-plugins-ugly: Additional audio format decoders
 optdepend = gst-plugin-pipewire: Native PipeWire audio output
 optdepend = gst-libav: DSD (DSF) playback
 optdepend = webkitgtk-6.0: Qobuz web login (Google, Apple or Qobuz account)
+optdepend = yt-dlp: Spotify streaming playback
 EOF
 
     RAW_VER="${VERSION%-1}"

@@ -14,7 +14,13 @@ from .. import i18n
 
 
 class DeviceSelectionDialog(Adw.Window):
-    def __init__(self, current_device_id: str, on_device_selected: Callable[[AudioDevice], None], parent=None):
+    def __init__(
+        self,
+        current_device_id: str,
+        on_device_selected: Callable[[AudioDevice], None],
+        parent=None,
+        network_allowed: bool = True,
+    ):
         super().__init__()
         self.set_title(i18n.t("devices.title"))
         self.set_default_size(520, 440)
@@ -24,6 +30,7 @@ class DeviceSelectionDialog(Adw.Window):
 
         self.current_device_id = current_device_id or "default"
         self.on_device_selected = on_device_selected
+        self.network_allowed = network_allowed
 
         self._build_ui()
 
@@ -83,8 +90,10 @@ class DeviceSelectionDialog(Adw.Window):
         btn = Gtk.Button(label=i18n.t("devices.active_btn") if is_active else i18n.t("devices.select_btn"))
         btn.set_valign(Gtk.Align.CENTER)
         btn.add_css_class("flat")
-        if is_active:
+        if is_active or (dev.is_network and not self.network_allowed):
             btn.set_sensitive(False)
+            if dev.is_network and not self.network_allowed:
+                row.set_sensitive(False)
 
         def make_handler(target_dev: AudioDevice):
             return lambda *_: self._select(target_dev)

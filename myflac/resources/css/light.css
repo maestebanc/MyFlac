@@ -75,144 +75,79 @@ popover contents {
     box-shadow: none;
 }
 
-/* Botones secundarios (Paso de pista y modos en aluminio macizo) */
+/* Botones secundarios planos integrados con Libadwaita */
 .hifi-btn-step,
 .hifi-btn-sub {
-    background-image: linear-gradient(
-        180deg,
-        #ffffff 0%,
-        alpha(white, 0.85) 30%,
-        alpha(black, 0.01) 65%,
-        alpha(black, 0.08) 100%
-    ), linear-gradient(
-        180deg,
-        @card_bg_color 0%,
-        @window_bg_color 100%
-    );
-    color: alpha(#242731, 0.85);
+    background-image: none;
+    background-color: transparent;
+    color: alpha(@window_fg_color, 0.78);
     border: none;
-    box-shadow: 0 1px 0 alpha(black, 0.14);
+    box-shadow: none;
 }
 
 .hifi-btn-step:hover,
 .hifi-btn-sub:hover {
-    background-image: linear-gradient(
-        180deg,
-        #ffffff 0%,
-        alpha(white, 0.95) 30%,
-        alpha(black, 0.00) 65%,
-        alpha(black, 0.05) 100%
-    ), linear-gradient(
-        180deg,
-        @card_bg_color 0%,
-        @window_bg_color 100%
-    );
-    color: #242731;
+    background-image: none;
+    background-color: alpha(@window_fg_color, 0.07);
+    color: @window_fg_color;
     border: none;
-    box-shadow: 0 1.5px 0 alpha(black, 0.18);
+    box-shadow: none;
 }
 
 .hifi-btn-step:active,
 .hifi-btn-sub:active {
-    background-image: linear-gradient(
-        180deg,
-        alpha(black, 0.12) 0%,
-        alpha(black, 0.02) 50%,
-        alpha(white, 0.35) 100%
-    ), linear-gradient(
-        180deg,
-        @window_bg_color 0%,
-        @card_bg_color 100%
-    );
-    color: #242731;
+    background-image: none;
+    background-color: alpha(@window_fg_color, 0.12);
+    color: @window_fg_color;
     border: none;
-    box-shadow: 0 0.5px 0 alpha(black, 0.10);
+    box-shadow: none;
 }
 
 /* Modos activos (Shuffle / Repeat) en tema claro */
 .hifi-btn-sub.accent,
 .hifi-btn-sub:checked {
-    background-image: linear-gradient(
-        180deg,
-        alpha(#3584e4, 0.22) 0%,
-        alpha(#2563eb, 0.12) 60%,
-        alpha(black, 0.04) 100%
-    ), linear-gradient(
-        180deg,
-        @card_bg_color 0%,
-        @window_bg_color 100%
-    );
-    color: #1d4ed8;
+    background-image: none;
+    background-color: alpha(@accent_bg_color, 0.14);
+    color: @accent_color;
     border: none;
-    box-shadow: 0 1px 0 alpha(#1d4ed8, 0.35);
+    box-shadow: none;
 }
 
-/* Botón Maestro Play/Pause en Tema Claro (Zafiro Real Esculpido) */
+.hifi-btn-sub.accent:hover,
+.hifi-btn-sub:checked:hover {
+    background-color: alpha(@accent_bg_color, 0.22);
+}
+
+/* Botón Play/Pause plano en color de acento */
 .hifi-btn-play {
-    background-image: linear-gradient(
-        180deg,
-        alpha(white, 0.45) 0%,
-        alpha(white, 0.15) 28%,
-        alpha(black, 0.00) 55%,
-        alpha(black, 0.22) 100%
-    ), linear-gradient(
-        180deg,
-        #2563eb 0%,
-        #1d4ed8 50%,
-        #1e40af 100%
-    );
-    color: #ffffff;
+    background-image: none;
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
     border: none;
-    box-shadow: 0 1.5px 0 alpha(black, 0.22);
+    box-shadow: none;
 }
 
 .hifi-btn-play:hover {
-    background-image: linear-gradient(
-        180deg,
-        alpha(white, 0.52) 0%,
-        alpha(white, 0.20) 28%,
-        alpha(black, 0.00) 55%,
-        alpha(black, 0.16) 100%
-    ), linear-gradient(
-        180deg,
-        #3b82f6 0%,
-        #2563eb 50%,
-        #1d4ed8 100%
-    );
+    background-image: none;
+    background-color: shade(@accent_bg_color, 1.08);
+    color: @accent_fg_color;
     border: none;
-    box-shadow: 0 2px 0 alpha(black, 0.26);
+    box-shadow: none;
 }
 
 .hifi-btn-play:active {
-    background-image: linear-gradient(
-        180deg,
-        alpha(black, 0.25) 0%,
-        alpha(black, 0.05) 50%,
-        alpha(white, 0.12) 100%
-    ), linear-gradient(
-        180deg,
-        #1e3a8a 0%,
-        #1e40af 55%,
-        #1d4ed8 100%
-    );
+    background-image: none;
+    background-color: shade(@accent_bg_color, 0.90);
+    color: @accent_fg_color;
     border: none;
-    box-shadow: 0 1px 0 alpha(black, 0.15);
+    box-shadow: none;
 }
 
 .hifi-btn-play.is-playing {
-    background-image: linear-gradient(
-        180deg,
-        alpha(white, 0.45) 0%,
-        alpha(white, 0.15) 28%,
-        alpha(black, 0.00) 55%,
-        alpha(black, 0.20) 100%
-    ), linear-gradient(
-        180deg,
-        #2563eb 0%,
-        #1d4ed8 50%,
-        #1e40af 100%
-    );
+    background-image: none;
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
     border: none;
-    box-shadow: 0 1.5px 0 alpha(black, 0.22);
+    box-shadow: none;
 }
 

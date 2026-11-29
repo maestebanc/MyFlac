@@ -26,6 +26,7 @@ class LibrarySetupDialog(Adw.Window):
         on_streaming_chosen: Callable[[str], None] | None = None,
         tidal_enabled: bool = False,
         qobuz_enabled: bool = False,
+        spotify_enabled: bool = False,
     ):
         super().__init__()
         self.on_folder_chosen = on_folder_chosen
@@ -33,6 +34,7 @@ class LibrarySetupDialog(Adw.Window):
         self.on_streaming_chosen = on_streaming_chosen
         self.tidal_enabled = tidal_enabled
         self.qobuz_enabled = qobuz_enabled
+        self.spotify_enabled = spotify_enabled
         self._handled = False
 
         self.set_transient_for(parent)
@@ -117,7 +119,18 @@ class LibrarySetupDialog(Adw.Window):
             self.btn_qobuz.connect("clicked", lambda *_: self._choose_streaming("qobuz"))
             btn_box.append(self.btn_qobuz)
 
-        # 4. Botón secundario plano: Omitir por ahora
+        # 4. Botón para saltar directamente a Spotify si está habilitado
+        if self.spotify_enabled:
+            self.btn_spotify = Gtk.Button()
+            self.btn_spotify.add_css_class("pill")
+            spotify_content = Adw.ButtonContent()
+            spotify_content.set_icon_name("audio-x-generic-symbolic")
+            spotify_content.set_label(i18n.t("setup.continue_spotify"))
+            self.btn_spotify.set_child(spotify_content)
+            self.btn_spotify.connect("clicked", lambda *_: self._choose_streaming("spotify"))
+            btn_box.append(self.btn_spotify)
+
+        # 5. Botón secundario plano: Omitir por ahora
         self.btn_skip = Gtk.Button(label=i18n.t("setup.skip_btn"))
         self.btn_skip.add_css_class("flat")
         self.btn_skip.add_css_class("pill")

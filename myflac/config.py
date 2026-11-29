@@ -66,12 +66,16 @@ DEFAULTS = {
     "last_position": 0.0,       # Última posición en segundos
     "qobuz_enabled": True,      # Pestaña de Qobuz visible
     "tidal_enabled": False,     # Pestaña de TIDAL (desactivado por defecto hasta pase a producción)
+    "spotify_enabled": True,    # Pestaña de Spotify visible por defecto
     "library_setup_dismissed": False,  # True si el usuario omitió o completó la configuración inicial
-    "last_view": "library",     # Última vista activa ("library", "qobuz", "tidal")
+    "last_view": "library",     # Última vista activa ("library", "qobuz", "tidal", "spotify")
 }
 
 # Integración oficial de TIDAL: en nivel THIRD_PARTY por defecto; activable con MYFLAC_ENABLE_TIDAL=1
 TIDAL_AVAILABLE = bool(os.environ.get("MYFLAC_ENABLE_TIDAL"))
+
+# Integración nativa de Spotify; activa por defecto (desactivable con MYFLAC_ENABLE_SPOTIFY=0)
+SPOTIFY_AVAILABLE = os.environ.get("MYFLAC_ENABLE_SPOTIFY", "1") != "0"
 
 
 # Ajustes de funciones retiradas (fichas con IA de Gemini, aviso al cerrar la ventana)

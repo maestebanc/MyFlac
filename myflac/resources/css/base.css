@@ -146,7 +146,7 @@
     border-radius: 9999px;
     padding: 0;
     margin: 0;
-    transition: all 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: background-color 140ms ease, color 140ms ease, opacity 140ms ease, transform 100ms ease;
     outline: none;
 }
 
@@ -155,18 +155,18 @@
 }
 
 .hifi-btn-play {
-    min-width: 44px;
-    min-height: 44px;
+    min-width: 40px;
+    min-height: 40px;
 }
 
 .hifi-btn-step {
-    min-width: 36px;
-    min-height: 36px;
+    min-width: 34px;
+    min-height: 34px;
 }
 
 .hifi-btn-sub {
-    min-width: 32px;
-    min-height: 32px;
+    min-width: 30px;
+    min-height: 30px;
 }
 
 .play-pause-btn {

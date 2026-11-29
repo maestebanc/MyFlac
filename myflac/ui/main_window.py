@@ -15,7 +15,7 @@ from ..audio.devices import AudioDevice, base_node_name, find_device_by_id, get_
 from ..audio.engine import AudioEngine, PlaybackState
 from ..audio.track import AudioTrack, load_track
 from ..audio.mpris import MprisServer
-from ..config import TIDAL_AVAILABLE, is_device_exclusive_enabled, save_config, set_device_exclusive_enabled
+from ..config import SPOTIFY_AVAILABLE, TIDAL_AVAILABLE, is_device_exclusive_enabled, save_config, set_device_exclusive_enabled
 from ..hires_cover import HiResCoverService
 from ..music_info import MusicInfoService
 from .. import __version__
@@ -36,6 +36,9 @@ from .player_bar import PlayerBar
 from .qobuz_view import QobuzView
 from .tidal_view import TidalView
 from .style import apply_theme
+
+if SPOTIFY_AVAILABLE:
+    from .spotify_view import SpotifyView
 
 # Altura por defecto (px) de los paneles Artista/Álbum sobre la lista de temas
 DEFAULT_BROWSER_SPLIT = 430
@@ -88,7 +91,10 @@ class MainWindow(Adw.ApplicationWindow):
         # 3. Servidor D-Bus MPRIS2 (control por teclas multimedia, auriculares y GNOME)
         self.mpris = MprisServer(window=self, engine=self.engine)
 
-        # 3. Configurar vistas de UI
+        # 3.1 Vista de Spotify
+        self.spotify_view: SpotifyView | None = None
+
+        # 4. Configurar vistas de UI
         self._build_ui()
         self._setup_actions_and_shortcuts()
 
@@ -169,9 +175,18 @@ class MainWindow(Adw.ApplicationWindow):
         self.btn_view_tidal.set_tooltip_text(i18n.t("nav.tidal_tooltip"))
         self.btn_view_tidal.connect("toggled", self._on_view_mode_toggled)
 
+        self.btn_view_spotify = None
+        if SPOTIFY_AVAILABLE:
+            self.btn_view_spotify = Gtk.ToggleButton(label=i18n.t("nav.spotify"))
+            self.btn_view_spotify.set_group(self.btn_view_library)
+            self.btn_view_spotify.set_tooltip_text(i18n.t("nav.spotify_tooltip"))
+            self.btn_view_spotify.connect("toggled", self._on_view_mode_toggled)
+
         self.view_switcher_box.append(self.btn_view_library)
         self.view_switcher_box.append(self.btn_view_qobuz)
         self.view_switcher_box.append(self.btn_view_tidal)
+        if self.btn_view_spotify:
+            self.view_switcher_box.append(self.btn_view_spotify)
         self.header_bar.pack_start(self.view_switcher_box)
 
         # Título limpio en el centro con versión
@@ -289,6 +304,17 @@ class MainWindow(Adw.ApplicationWindow):
             )
             self.main_stack.add_named(self.tidal_view, "tidal")
 
+        # Vista 4: Spotify, si está activado
+        if SPOTIFY_AVAILABLE:
+            self.spotify_view = SpotifyView(
+                on_track_activate=self._on_user_track_activated,
+                on_queue_track=self._on_add_to_queue,
+                on_play_list=self._on_play_tracks,
+                on_play_next=self._on_play_next_queue,
+                parent_window=self,
+            )
+            self.main_stack.add_named(self.spotify_view, "spotify")
+
         self.paned.set_start_child(self.main_stack)
         self.apply_streaming_services()
 
@@ -312,9 +338,14 @@ class MainWindow(Adw.ApplicationWindow):
         self.player_bar.on_queue_track_removed = self._on_remove_from_queue
         self.player_bar.on_device_selected = self._on_device_selected
         self.player_bar.on_device_exclusive_toggled = self._on_device_exclusive_toggled
-        self.player_bar.is_device_exclusive_enabled_cb = lambda dev: is_device_exclusive_enabled(self.cfg, dev)
+        self.player_bar.is_device_exclusive_enabled_cb = lambda dev: (
+            not self._is_spotify_context() and is_device_exclusive_enabled(self.cfg, dev)
+        )
+        self.player_bar.is_exclusive_allowed_cb = lambda: not self._is_spotify_context()
+        self.player_bar.is_network_allowed_cb = lambda: not self._is_spotify_context()
         self.player_bar.on_exclusive_toggled = self._on_exclusive_toggled
         self.player_bar.on_cover_clicked = self._toggle_cover_popup
+        self._sync_exclusive_for_context()
 
         # Inicializar estado visual de repeat y shuffle desde configuración
         self._apply_repeat_ui(self.cfg.get("repeat_mode", "none"))
@@ -468,6 +499,7 @@ class MainWindow(Adw.ApplicationWindow):
     def _show_library_setup_dialog(self):
         tidal_on = TIDAL_AVAILABLE and self.tidal_view is not None and bool(self.cfg.get("tidal_enabled", False))
         qobuz_on = bool(self.cfg.get("qobuz_enabled", True))
+        spotify_on = SPOTIFY_AVAILABLE and self.spotify_view is not None and bool(self.cfg.get("spotify_enabled", True))
         dlg = LibrarySetupDialog(
             parent=self,
             on_folder_chosen=self._on_initial_folder_chosen,
@@ -475,6 +507,7 @@ class MainWindow(Adw.ApplicationWindow):
             on_streaming_chosen=self._on_initial_setup_streaming,
             tidal_enabled=tidal_on,
             qobuz_enabled=qobuz_on,
+            spotify_enabled=spotify_on,
         )
         dlg.present()
 
@@ -491,6 +524,8 @@ class MainWindow(Adw.ApplicationWindow):
             self.btn_view_tidal.set_active(True)
         elif service == "qobuz" and hasattr(self, "btn_view_qobuz") and self.btn_view_qobuz.get_visible():
             self.btn_view_qobuz.set_active(True)
+        elif service == "spotify" and self.btn_view_spotify and self.btn_view_spotify.get_visible():
+            self.btn_view_spotify.set_active(True)
 
     def _on_initial_folder_chosen(self, folder_path: str):
         log.info("Carpeta inicial seleccionada: %s", folder_path)
@@ -615,28 +650,81 @@ class MainWindow(Adw.ApplicationWindow):
         self.btn_view_qobuz.set_tooltip_text(i18n.t("nav.qobuz_tooltip"))
         self.btn_view_tidal.set_label(i18n.t("nav.tidal"))
         self.btn_view_tidal.set_tooltip_text(i18n.t("nav.tidal_tooltip"))
+        if self.btn_view_spotify:
+            self.btn_view_spotify.set_label(i18n.t("nav.spotify"))
+            self.btn_view_spotify.set_tooltip_text(i18n.t("nav.spotify_tooltip"))
+        if self.spotify_view:
+            self.spotify_view.refresh_i18n()
         self.search_entry.set_placeholder_text(i18n.t("header.search_placeholder"))
         self._rebuild_menu()
         self._update_output_status()
         self.browser.refresh_i18n()
 
     def apply_streaming_services(self):
-        """Muestra u oculta las pestañas de Qobuz y TIDAL según Preferencias → General."""
+        """Muestra u oculta las pestañas de Qobuz, TIDAL y Spotify según configuración."""
         qobuz_on = bool(self.cfg.get("qobuz_enabled", True))
         tidal_on = TIDAL_AVAILABLE and self.tidal_view is not None and bool(self.cfg.get("tidal_enabled", False))
+        spotify_on = SPOTIFY_AVAILABLE and self.spotify_view is not None and bool(self.cfg.get("spotify_enabled", True))
+
         self.btn_view_qobuz.set_visible(qobuz_on)
         self.btn_view_tidal.set_visible(tidal_on)
+        if self.btn_view_spotify:
+            self.btn_view_spotify.set_visible(spotify_on)
+
         # Solo queda la biblioteca: el selector de pestañas sobra
-        self.view_switcher_box.set_visible(qobuz_on or tidal_on)
+        self.view_switcher_box.set_visible(qobuz_on or tidal_on or spotify_on)
         current = self.main_stack.get_visible_child_name()
-        if (current == "qobuz" and not qobuz_on) or (current == "tidal" and not tidal_on):
+        if (
+            (current == "qobuz" and not qobuz_on)
+            or (current == "tidal" and not tidal_on)
+            or (current == "spotify" and not spotify_on)
+        ):
             self.btn_view_library.set_active(True)  # Se estaba viendo el servicio desactivado
         else:
             last_view = self.cfg.get("last_view", "library")
-            if last_view == "tidal" and tidal_on and not self.btn_view_tidal.get_active():
+            if last_view == "spotify" and spotify_on and self.btn_view_spotify and not self.btn_view_spotify.get_active():
+                self.btn_view_spotify.set_active(True)
+            elif last_view == "tidal" and tidal_on and not self.btn_view_tidal.get_active():
                 self.btn_view_tidal.set_active(True)
             elif last_view == "qobuz" and qobuz_on and not self.btn_view_qobuz.get_active():
                 self.btn_view_qobuz.set_active(True)
+
+    def _is_spotify_context(self, track: AudioTrack | None = None) -> bool:
+        """True si estamos en la pestaña de Spotify o si la pista en reproducción es de Spotify."""
+        if hasattr(self, "main_stack") and self.main_stack.get_visible_child_name() == "spotify":
+            return True
+        t = track or getattr(self.engine, "current_track", None)
+        return bool(t and (getattr(t, "stream_service", "") == "spotify" or getattr(t, "format_name", "") == "Spotify"))
+
+    def _sync_exclusive_for_context(self, track: AudioTrack | None = None):
+        """Desactiva Bit-Perfect y dispositivos remotos UPnP en Spotify; restaura al salir."""
+        is_spotify = self._is_spotify_context(track)
+        dev_id = self.engine.device_id
+        saved_dev_id = self.cfg.get("audio_device_id", "default")
+
+        if is_spotify:
+            if dev_id.startswith(upnp.REMOTE_PREFIX):
+                log.info("Dispositivo remoto no compatible con Spotify: cambiando temporalmente a salida del sistema")
+                self.engine.set_output("default", False)
+            elif self.engine.exclusive:
+                log.info("Bit-Perfect ajustado según vista/pista -> False")
+                self.engine.set_exclusive(False)
+        else:
+            if (
+                saved_dev_id.startswith(upnp.REMOTE_PREFIX)
+                and dev_id != saved_dev_id
+                and upnp.find_known_device(saved_dev_id) is not None
+            ):
+                log.info("Restaurando dispositivo remoto tras salir de Spotify: %s", saved_dev_id)
+                self.engine.set_output(saved_dev_id, False)
+            else:
+                desired = dev_id != "default" and is_device_exclusive_enabled(self.cfg, dev_id)
+                if self.engine.exclusive != desired:
+                    log.info("Bit-Perfect ajustado según vista/pista -> %s", desired)
+                    self.engine.set_exclusive(desired)
+
+        if hasattr(self, "inspector") and hasattr(self, "player_bar"):
+            self._update_output_status()
 
     def _on_view_mode_toggled(self, btn: Gtk.ToggleButton):
         """Conmuta la vista entre la biblioteca local y los servicios de streaming."""
@@ -649,8 +737,14 @@ class MainWindow(Adw.ApplicationWindow):
             self.search_bar.set_key_capture_widget(self)
             self.cfg["last_view"] = "library"
             save_config(self.cfg)
-        elif btn is self.btn_view_qobuz or btn is self.btn_view_tidal:
-            view_name = "qobuz" if btn is self.btn_view_qobuz else "tidal"
+            self._sync_exclusive_for_context()
+        elif btn is self.btn_view_qobuz or btn is self.btn_view_tidal or (self.btn_view_spotify and btn is self.btn_view_spotify):
+            if btn is self.btn_view_qobuz:
+                view_name = "qobuz"
+            elif btn is self.btn_view_tidal:
+                view_name = "tidal"
+            else:
+                view_name = "spotify"
             self.main_stack.set_visible_child_name(view_name)
             self.btn_scan.set_sensitive(False)
             self.btn_search.set_active(False)
@@ -658,6 +752,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.search_bar.set_key_capture_widget(None)
             self.cfg["last_view"] = view_name
             save_config(self.cfg)
+            self._sync_exclusive_for_context()
 
     def _toggle_theme(self):
         """Alterna entre tema claro y oscuro al pulsar el botón de la cabecera."""
@@ -713,6 +808,9 @@ class MainWindow(Adw.ApplicationWindow):
                 return True
             if visible_view == "tidal" and self.tidal_view and hasattr(self.tidal_view, "search_entry"):
                 self.tidal_view.search_entry.grab_focus()
+                return True
+            if visible_view == "spotify" and getattr(self, "spotify_view", None) and hasattr(self.spotify_view, "search_entry"):
+                self.spotify_view.search_entry.grab_focus()
                 return True
             self.btn_search.set_active(not self.btn_search.get_active())
             if self.btn_search.get_active():
@@ -870,6 +968,7 @@ class MainWindow(Adw.ApplicationWindow):
             track.load_cover_async(lambda: self._pending_activation is track and self._on_track_activated(track))
             return
         self._pending_activation = None
+        self._sync_exclusive_for_context(track)
         self.browser.set_current_playing_track(track, is_paused=False)
         self.inspector.set_track(track)
         self.player_bar.set_track(track)
@@ -890,7 +989,7 @@ class MainWindow(Adw.ApplicationWindow):
             track.load_cover_async(lambda: self.engine.current_track is track and self.engine.renotify_track_changed())
         is_paused = (self.engine.state == PlaybackState.PAUSED)
         self.browser.set_current_playing_track(track, is_paused=is_paused)
-        for view in (getattr(self, "qobuz_view", None), getattr(self, "tidal_view", None)):
+        for view in (getattr(self, "qobuz_view", None), getattr(self, "tidal_view", None), getattr(self, "spotify_view", None)):
             if view is not None:
                 view.set_playing_track(track, self.engine.state == PlaybackState.PLAYING, is_paused)
         self.inspector.set_track(track)
@@ -1039,7 +1138,7 @@ class MainWindow(Adw.ApplicationWindow):
             is_playing=is_playing or is_paused,
             is_paused=is_paused,
         )
-        for view in (getattr(self, "qobuz_view", None), getattr(self, "tidal_view", None)):
+        for view in (getattr(self, "qobuz_view", None), getattr(self, "tidal_view", None), getattr(self, "spotify_view", None)):
             if view is not None:
                 view.set_playing_track(self.engine.current_track, is_playing, is_paused)
 
@@ -1146,6 +1245,7 @@ class MainWindow(Adw.ApplicationWindow):
             current_device_id=self.engine.device_id,
             on_device_selected=self._on_device_selected,
             parent=self,
+            network_allowed=not self._is_spotify_context(),
         )
         dlg.present()
 
@@ -1173,16 +1273,22 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _on_device_selected(self, dev: AudioDevice | str):
         dev_id = dev if isinstance(dev, str) else dev.id
+        if self._is_spotify_context() and dev_id.startswith(upnp.REMOTE_PREFIX):
+            log.info("Dispositivo remoto [%s] bloqueado en contexto Spotify", dev_id)
+            return
         log.info("Usuario seleccionó dispositivo: [%s]", dev_id)
         is_ex = dev_id != "default" and is_device_exclusive_enabled(self.cfg, dev)
         self.cfg["audio_device_id"] = dev_id
         self.cfg["exclusive_mode"] = is_ex
         save_config(self.cfg)
+        effective_ex = False if self._is_spotify_context() else is_ex
         # Un único cambio de salida: dispositivo y modo exclusivo a la vez
-        self.engine.set_output(dev_id, is_ex)
+        self.engine.set_output(dev_id, effective_ex)
         self._update_output_status()
 
     def _on_device_exclusive_toggled(self, dev: AudioDevice, enabled: bool):
+        if self._is_spotify_context() and enabled:
+            return
         log.info("Usuario cambió bit-perfect en dispositivo '%s' a: %s", dev.name, enabled)
         set_device_exclusive_enabled(self.cfg, dev, enabled)
         curr_id = self.engine.device_id
@@ -1204,6 +1310,9 @@ class MainWindow(Adw.ApplicationWindow):
         self.library_backdrop.set_intensity(self.cfg.get("backdrop_intensity", DEFAULT_INTENSITY))
 
     def _on_exclusive_toggled(self, enabled: bool):
+        if self._is_spotify_context() and enabled:
+            log.info("Bit-Perfect no disponible en Spotify")
+            return
         log.info("Usuario cambió el modo exclusivo a: %s", enabled)
         if self.engine.device_id == "default" and enabled:
             log.warning("No se puede activar bit-perfect en salida por defecto")

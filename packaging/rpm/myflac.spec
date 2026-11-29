@@ -2,7 +2,7 @@
 %define pysitelib %(python3 -c "import sys; print(f'/usr/lib/python{sys.version_info.major}.{sys.version_info.minor}/site-packages')")
 
 Name:           myflac
-Version:        0.2.7
+Version:        0.3.0
 Release:        1%{?dist}
 Summary:        Bit-perfect Hi-Res audio player for GNOME
 License:        GPL-3.0-or-later
@@ -20,12 +20,14 @@ Requires:       gstreamer1-plugins-base
 Requires:       gstreamer1-plugins-good
 Recommends:     gstreamer1-plugin-libav
 Recommends:     webkitgtk6.0
+Recommends:     yt-dlp
 
 %description
 MyFlac is an audiophile, bit-perfect music player built specifically for GNOME
-and Linux. Features hardware ALSA direct mode, column browser, background artist
-blur, synchronized lyrics with live scroll, rich album/artist metadata from
-Wikipedia and Discogs, system tray mini-player and Apple Music-style compact mode.
+and Linux. Features hardware ALSA direct mode, official Qobuz Hi-Res and native
+Spotify streaming, UPnP / DLNA lossless network casting, column browser,
+synchronized lyrics with live scroll, rich album/artist metadata from Wikipedia
+and Discogs, system tray mini-player and fullscreen Super-Player.
 
 %install
 rm -rf %{buildroot}
@@ -75,17 +77,25 @@ update-desktop-database -q /usr/share/applications &>/dev/null || :
 gtk-update-icon-cache -q /usr/share/icons/hicolor &>/dev/null || :
 
 %changelog
+* Sun Nov 29 2026 Miguel Angel Esteban <maestebanc@gmail.com> - 0.3.0-1
+- Native Spotify streaming integration with OAuth PKCE browser login, playlists, and full artist discographies.
+- Smart source-aware output management automatically suspending Bit-Perfect and UPnP / DLNA on Spotify.
+- Redesigned flat Libadwaita playback transport controls.
+
 * Tue Oct 27 2026 Miguel Angel Esteban <maestebanc@gmail.com> - 0.2.7-1
-- Corrección de errores.
+- Built-in default client credentials for zero-configuration Qobuz Hi-Res streaming out of the box.
 
 * Tue Oct 27 2026 Miguel Angel Esteban <maestebanc@gmail.com> - 0.2.6-1
-- Corrección de errores.
+- Unified multi-distribution symbolic icon system and Flatpak icon theme paths.
 
 * Tue Oct 27 2026 Miguel Angel Esteban <maestebanc@gmail.com> - 0.2.5-1
-- Corrección de errores.
+- Native XDG user config and cache architecture for sandboxed Flatpak environments.
 
 * Sun Oct 25 2026 Miguel Angel Esteban <maestebanc@gmail.com> - 0.2.4-1
-- Corrección de errores.
+- Concurrent UPnP / DLNA media server with MPEG-DASH to FLAC streaming gateway and cross-view volume sync.
+
+* Sat Oct 03 2026 Miguel Angel Esteban <maestebanc@gmail.com> - 0.2.3-1
+- Official Qobuz Hi-Res streaming integration and UPnP / DLNA lossless network playback.
 
 * Fri Oct 02 2026 Miguel Angel Esteban <maestebanc@gmail.com> - 0.2.1-1
 - Oscilloscope relocated to bottom-left mini-cover in main window to keep main artwork clear.

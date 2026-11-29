@@ -27,5 +27,9 @@ if [ ! -f "$STAMP" ] || [ "$DIR/data/com.maestebanc.MyFlac.desktop" -nt "$STAMP"
     touch "$STAMP"
 fi
 
+if [ -x "$DIR/.bin/spotifyd" ]; then
+    export MYFLAC_SPOTIFYD_PATH="$DIR/.bin/spotifyd"
+fi
+
 export PYTHONPATH="$DIR${PYTHONPATH:+:$PYTHONPATH}"
 exec "$PYTHON" -m myflac "$@"

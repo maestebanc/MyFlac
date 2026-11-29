@@ -22,9 +22,11 @@ def test_default_output_never_exclusive():
 
 
 def test_streaming_services_defaults():
-    """Qobuz activo por defecto; TIDAL condicionado hasta pase a producción."""
+    """Qobuz y Spotify activos por defecto; TIDAL condicionado hasta pase a producción."""
     from myflac import config
     assert config.DEFAULTS["qobuz_enabled"] is True
+    assert config.DEFAULTS["spotify_enabled"] is True
+    assert config.SPOTIFY_AVAILABLE is True
     assert config.DEFAULTS["tidal_enabled"] is False
     assert config.TIDAL_AVAILABLE is False
 

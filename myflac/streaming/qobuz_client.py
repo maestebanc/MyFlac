@@ -108,6 +108,9 @@ class QobuzAlbum:
 
     @property
     def hires_badge(self) -> str:
+        custom = getattr(self, "_custom_badge", "")
+        if custom:
+            return custom
         if not self.hires:
             return "16-Bit / 44.1 kHz FLAC"
         rate = self.maximum_sampling_rate

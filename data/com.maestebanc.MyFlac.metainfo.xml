@@ -11,18 +11,18 @@
   <summary xml:lang="ca">Reproductor d'àudio Hi-Res bit-perfect</summary>
   <description>
     <p>
-      MyFlac is an elegant and modern bit-perfect high-resolution audio player designed specifically for GNOME. Built with GTK4 and Libadwaita, it brings studio-grade fidelity, hardware direct output capabilities, and real-time audio visualization.
+      MyFlac is an elegant and modern bit-perfect high-resolution audio player designed specifically for GNOME. Built with GTK4 and Libadwaita, it brings studio-grade local playback, official Qobuz Hi-Res and Spotify streaming, UPnP / DLNA network casting, hardware direct output capabilities, and real-time audio visualization.
     </p>
     <p xml:lang="es">
-      MyFlac es un reproductor de audio de alta resolución bit-perfect, elegante y moderno diseñado específicamente para GNOME. Desarrollado con GTK4 y Libadwaita, ofrece fidelidad de sonido de estudio, salida directa a hardware y visualización en tiempo real.
+      MyFlac es un reproductor de audio de alta resolución bit-perfect, elegante y moderno diseñado específicamente para GNOME. Desarrollado con GTK4 y Libadwaita, combina reproducción local con fidelidad de estudio, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA, salida directa a hardware y visualización en tiempo real.
     </p>
     <ul>
-      <li>Bit-perfect audio playback engine with automatic sample rate switching</li>
-      <li>Real-time phosphor oscilloscope and responsive VU-meter</li>
-      <li>Floating 500x500 px Mini-Player with auto-hiding controls</li>
-      <li>Immersive full-screen Super-Player with dynamic cover glow and live online lyrics</li>
-      <li>Advanced audio device selector with direct ALAC/FLAC/DSD/WAV support</li>
-      <li>Full MPRIS2 desktop integration</li>
+      <li>Bit-perfect audio playback engine with automatic sample rate switching and native DSD</li>
+      <li>Official Qobuz Hi-Res (up to 24-bit / 192 kHz FLAC) and native Spotify streaming</li>
+      <li>UPnP / DLNA lossless network streaming to external receivers and streamers</li>
+      <li>Real-time phosphor oscilloscope, synchronized LRC lyrics, and Wikipedia &amp; Discogs cards</li>
+      <li>Floating 500x500 px Mini-Player and immersive full-screen Super-Player</li>
+      <li>Full MPRIS2 and system tray desktop integration</li>
     </ul>
   </description>
   <launchable type="desktop-id">com.maestebanc.MyFlac.desktop</launchable>
@@ -55,32 +55,43 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.3.0" date="2026-11-29">
+      <description>
+        <p>Native Spotify streaming integration: browse new releases, featured playlists, your personal playlists, full paginated artist discographies, and favorites with one-click OAuth PKCE browser login, enriched with synchronized lyrics and Wikipedia &amp; Discogs cards.</p>
+        <p>Smart source-aware audio output management: automatically suspends Bit-Perfect exclusive mode and UPnP / DLNA remote outputs while using Spotify, seamlessly restoring your exclusive DAC or network streamer when returning to your local library or Qobuz Hi-Res.</p>
+        <p>Redesigned Libadwaita transport controls: flat, clean playback buttons integrated natively with GNOME light and dark accent tokens.</p>
+        <p xml:lang="es">Integración nativa de Spotify: explora novedades, listas destacadas, tus playlists, discografías completas paginadas y favoritos con inicio de sesión OAuth PKCE en un clic, enriquecido con letras sincronizadas y fichas de Wikipedia y Discogs.</p>
+        <p xml:lang="es">Gestión inteligente de salida según la fuente: desactiva de forma transparente el modo exclusivo Bit-Perfect y las salidas remotas UPnP / DLNA en Spotify, restaurando automáticamente tu DAC o streamer de red al volver a tu biblioteca local o Qobuz Hi-Res.</p>
+        <p xml:lang="es">Controles de transporte rediseñados al estilo Libadwaita: botonera plana y minimalista integrada con los tonos claros y oscuros de GNOME.</p>
+        <p xml:lang="ca">Integració nativa de Spotify amb inici de sessió OAuth PKCE en un clic, gestió intel·ligent de sortida Bit-Perfect i UPnP / DLNA segons la font i nous controls de transport plans d'estil Libadwaita.</p>
+      </description>
+    </release>
     <release version="0.2.7" date="2026-10-27">
       <description>
-        <p>Bug fixes.</p>
-        <p xml:lang="es">Corrección de errores.</p>
-        <p xml:lang="ca">Correcció d'errors.</p>
+        <p>Zero-configuration Qobuz streaming setup: built-in default client credentials enabling immediate Qobuz Hi-Res catalogue browsing and login out of the box, while preserving optional custom developer credentials.</p>
+        <p xml:lang="es">Conexión directa lista para usar con Qobuz: credenciales de cliente preconfiguradas por defecto para explorar e iniciar sesión en Qobuz Hi-Res desde el primer arranque sin configuración manual previa.</p>
+        <p xml:lang="ca">Connexió directa a punt per utilitzar amb Qobuz mitjançant credencials de client preconfigurades per defecte des de la primera arrencada.</p>
       </description>
     </release>
     <release version="0.2.6" date="2026-10-27">
       <description>
-        <p>Bug fixes.</p>
-        <p xml:lang="es">Corrección de errores.</p>
-        <p xml:lang="ca">Correcció d'errors.</p>
+        <p>Unified multi-distribution symbolic icon system: dedicated symbolic icon resources and native Flatpak icon search paths for consistent Mini-Player controls across GNOME Shell, system tray, and desktop themes.</p>
+        <p xml:lang="es">Sistema unificado de iconos simbólicos multi-distribución: recursos vectoriales propios y rutas nativas en Flatpak para una integración homogénea del Mini-Reproductor en GNOME Shell y bandeja del sistema.</p>
+        <p xml:lang="ca">Sistema unificat d'icones simbòliques multi-distribució amb integració homogènia del Mini-Reproductor a GNOME Shell, safata del sistema i Flatpak.</p>
       </description>
     </release>
     <release version="0.2.5" date="2026-10-27">
       <description>
-        <p>Bug fixes.</p>
-        <p xml:lang="es">Corrección de errores.</p>
-        <p xml:lang="ca">Correcció d'errors.</p>
+        <p>Native XDG sandbox architecture: full adoption of standard XDG user configuration and cache directories for streaming sessions, high-resolution artwork, and digital booklets inside Flatpak environments.</p>
+        <p xml:lang="es">Arquitectura XDG nativa para entornos aislados: adopción completa de directorios estándar XDG de configuración y caché para sesiones de streaming, carátulas y libretos digitales en Flatpak.</p>
+        <p xml:lang="ca">Arquitectura XDG nativa per a entorns aïllats Flatpak en l'emmagatzematge de sessions de streaming, caràtules i llibrets digitals.</p>
       </description>
     </release>
     <release version="0.2.4" date="2026-10-25">
       <description>
-        <p>Bug fixes.</p>
-        <p xml:lang="es">Corrección de errores.</p>
-        <p xml:lang="ca">Correcció d'errors.</p>
+        <p>Universal UPnP / DLNA media gateway &amp; cross-view synchronization: concurrent HTTP/Range local media server with real-time MPEG-DASH to FLAC streaming bridge, synchronized volume across Main Window, Mini-Player, and Super-Player, redesigned audiophile website, and dedicated AI transparency credits.</p>
+        <p xml:lang="es">Pasarela multimedia UPnP / DLNA universal y sincronización entre vistas: servidor local concurrente con conversión MPEG-DASH a FLAC en tiempo real, volumen sincronizado entre todas las vistas, rediseño integral de la web oficial y créditos de transparencia de IA.</p>
+        <p xml:lang="ca">Passarel·la multimèdia UPnP / DLNA universal, volum sincronitzat entre totes les vistes, redisseny integral del web oficial i crèdits de transparència d'IA.</p>
       </description>
     </release>
     <release version="0.2.3" date="2026-10-03">

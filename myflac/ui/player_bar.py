@@ -74,6 +74,8 @@ class PlayerBar(Gtk.Box):
         self.on_device_selected: Callable[[AudioDevice], None] | None = None
         self.on_device_exclusive_toggled: Callable[[AudioDevice, bool], None] | None = None
         self.is_device_exclusive_enabled_cb: Callable[[AudioDevice], bool] | None = None
+        self.is_exclusive_allowed_cb: Callable[[], bool] | None = None
+        self.is_network_allowed_cb: Callable[[], bool] | None = None
         self.on_exclusive_toggled: Callable[[bool], None] | None = None
         self.on_cover_clicked: Callable[[], None] | None = None
 
@@ -694,6 +696,7 @@ class PlayerBar(Gtk.Box):
             d.id != "default" and base_node_name(d.id) == base_node_name(current_id) for d in devices
         )
 
+        network_allowed = not getattr(self, "is_network_allowed_cb", None) or self.is_network_allowed_cb()
         current_dev: AudioDevice | None = None
         for dev in devices:
             if current_id in ("default", ""):
@@ -721,8 +724,12 @@ class PlayerBar(Gtk.Box):
             check_icon.set_opacity(1.0 if is_active else 0.0)
             row.add_suffix(check_icon)
 
-            row.set_activatable(True)
-            row.connect("activated", lambda _row, d=dev: self._select_device_from_popover(d))
+            if dev.is_network and not network_allowed:
+                row.set_activatable(False)
+                row.set_sensitive(False)
+            else:
+                row.set_activatable(True)
+                row.connect("activated", lambda _row, d=dev: self._select_device_from_popover(d))
             list_box.append(row)
 
         if missing_current:
@@ -748,7 +755,12 @@ class PlayerBar(Gtk.Box):
         bp_row = Adw.SwitchRow()
         bp_row.set_title(i18n.t("devices.exclusive_title"))
         bp_row.set_subtitle_lines(2)
-        can_exclusive = current_dev is not None and current_dev.id != "default" and current_dev.hw_path is not None
+        can_exclusive = (
+            current_dev is not None
+            and current_dev.id != "default"
+            and current_dev.hw_path is not None
+            and (not getattr(self, "is_exclusive_allowed_cb", None) or self.is_exclusive_allowed_cb())
+        )
         if can_exclusive:
             bp_row.set_subtitle(i18n.t("devices.exclusive_subtitle_short"))
             if self.is_device_exclusive_enabled_cb:
