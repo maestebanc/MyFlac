@@ -12,7 +12,7 @@ const translations = {
     fmt_wav: "(PCM sin compresión)",
     fmt_dsd: "(DSF / DFF — nativo en DAC compatibles)",
     fmt_qobuz: "(FLAC streaming hasta 24/192)",
-    fmt_spotify: "(streaming integrado 320 kbps)",
+    fmt_spotify: "(requiere cuenta Premium · 320 kbps)",
     fmt_upnp: "(receptores y streamers de red)",
     dl_recommended: "Recomendado",
     dl_any_distro: "Cualquier distribución Linux",
@@ -85,7 +85,7 @@ const translations = {
     feat_qobuz_desc: "Accede al catálogo oficial de Qobuz en calidad FLAC hasta 24-bit / 192 kHz directamente desde MyFlac. Explora por géneros, novedades y lanzamientos destacados, gestiona tus álbumes, pistas y artistas favoritos, e inicia sesión con un clic para reproducir con salida Bit-Perfect.",
 
     feat_spotify_title: "Spotify Integrado Nativo",
-    feat_spotify_desc: "Conecta tu cuenta en un clic por OAuth y explora novedades, listas destacadas, tus playlists y discografías completas paginadas con letras sincronizadas y fichas enciclopédicas. Desactiva automáticamente Bit-Perfect y salidas remotas en Spotify y restaura tu DAC al volver.",
+    feat_spotify_desc: "Conecta tu cuenta Spotify Premium en un clic por OAuth y explora novedades, listas destacadas, tus playlists y discografías completas paginadas con letras sincronizadas y fichas enciclopédicas. Requiere suscripción de pago (Spotify Premium). Desactiva automáticamente Bit-Perfect y salidas remotas en Spotify y restaura tu DAC al volver.",
 
     feat_upnp_title: "Emisión en Red UPnP / DLNA",
     feat_upnp_desc: "Envía tu música local y tus reproducciones de streaming sin pérdidas a cualquier receptor, amplificador o streamer de red compatible con UPnP / DLNA en calidad Hi-Res, con control de transporte e información en tiempo real.",
@@ -135,7 +135,7 @@ const translations = {
     fmt_wav: "(uncompressed PCM)",
     fmt_dsd: "(DSF / DFF — native on capable DACs)",
     fmt_qobuz: "(FLAC streaming up to 24/192)",
-    fmt_spotify: "(integrated 320 kbps streaming)",
+    fmt_spotify: "(requires Premium account · 320 kbps)",
     fmt_upnp: "(network receivers & streamers)",
     dl_recommended: "Recommended",
     dl_any_distro: "Any Linux distribution",
@@ -208,7 +208,7 @@ const translations = {
     feat_qobuz_desc: "Browse and stream millions of studio master FLAC albums up to 24-bit / 192 kHz directly inside MyFlac. Genre filters, editorial releases, and personal favorites with seamless one-click web login.",
 
     feat_spotify_title: "Native Integrated Spotify",
-    feat_spotify_desc: "Connect in one click via browser OAuth to explore new releases, featured playlists, your personal playlists, and full paginated artist discographies with synced lyrics and encyclopedia cards. Automatically suspends Bit-Perfect and UPnP on Spotify and restores your DAC afterward.",
+    feat_spotify_desc: "Connect your Spotify Premium account in one click via browser OAuth to explore new releases, featured playlists, your personal playlists, and full paginated artist discographies with synced lyrics and encyclopedia cards. Requires a paid Spotify Premium subscription. Automatically suspends Bit-Perfect and UPnP on Spotify and restores your DAC afterward.",
 
     feat_upnp_title: "UPnP / DLNA Network Streaming",
     feat_upnp_desc: "Stream both your local music library and lossless streaming playback to any UPnP / DLNA compliant network receiver, streamer, or amplifier in lossless Hi-Res quality, with live transport control and real-time metadata.",
@@ -258,7 +258,7 @@ const translations = {
     fmt_wav: "(PCM sense compressió)",
     fmt_dsd: "(DSF / DFF — natiu en DAC compatibles)",
     fmt_qobuz: "(FLAC streaming fins a 24/192)",
-    fmt_spotify: "(streaming integrat 320 kbps)",
+    fmt_spotify: "(requereix compte Premium · 320 kbps)",
     fmt_upnp: "(receptors i streamers de xarxa)",
     dl_recommended: "Recomanat",
     dl_any_distro: "Qualsevol distribució Linux",
@@ -331,7 +331,7 @@ const translations = {
     feat_qobuz_desc: "Accedeix al catàleg oficial de Qobuz en qualitat FLAC fins a 24-bit / 192 kHz directament des de MyFlac. Explora per gèneres, novetats i llançaments destacats, gestiona els teus àlbums preferits i reprodueix amb sortida Bit-Perfect en un sol clic.",
 
     feat_spotify_title: "Spotify Integrat Natiu",
-    feat_spotify_desc: "Connecta el teu compte en un clic per OAuth i explora novetats, llistes destacades, les teves playlists i discografies completes paginades amb lletres sincronitzades i fitxes enciclopèdiques. Desactiva automàticament Bit-Perfect i sortides remotes a Spotify i restaura el teu DAC en tornar.",
+    feat_spotify_desc: "Connecta el teu compte Spotify Premium en un clic per OAuth i explora novetats, llistes destacades, les teves playlists i discografies completes paginades amb lletres sincronitzades i fitxes enciclopèdiques. Requereix subscripció de pagament (Spotify Premium). Desactiva automàticament Bit-Perfect i sortides remotes a Spotify i restaura el teu DAC en tornar.",
 
     feat_upnp_title: "Emissió en Xarxa UPnP / DLNA",
     feat_upnp_desc: "Envia la teva música local i les reproduccions en streaming sense pèrdues a qualsevol receptor, amplificador o streamer de xarxa compatible amb UPnP / DLNA amb qualitat Hi-Res i control de transport directe.",
