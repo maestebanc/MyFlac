@@ -25,7 +25,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            python3 python3-gi python3-pytest python3-mutagen python3-pil \
+            python3 python3-gi python3-gi-cairo python3-pytest python3-mutagen python3-pil \
             gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-gstreamer-1.0 gir1.2-gst-plugins-base-1.0 \
             gstreamer1.0-plugins-base gstreamer1.0-plugins-good xvfb
 
