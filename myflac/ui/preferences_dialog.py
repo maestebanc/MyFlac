@@ -9,7 +9,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk
 
-from ..config import SPOTIFY_AVAILABLE, TIDAL_AVAILABLE, save_config
+from ..config import ROON_AVAILABLE, SPOTIFY_AVAILABLE, TIDAL_AVAILABLE, save_config
 from ..library.db import LibraryDB
 from ..library.scanner import LibraryScanner
 from ..logger import get_logger
@@ -90,6 +90,13 @@ class PreferencesDialog(Adw.PreferencesWindow):
 
         # Grupo: Servicios de streaming (al desactivarlos desaparecen de la interfaz)
         self.group_streaming = Adw.PreferencesGroup(title=i18n.t("prefs.streaming_group"))
+        self.btn_streaming_guide = Gtk.Button(label=i18n.t("service.setup_guide_short"))
+        self.btn_streaming_guide.add_css_class("flat")
+        self.btn_streaming_guide.set_valign(Gtk.Align.CENTER)
+        self.btn_streaming_guide.set_tooltip_text(i18n.t("service.setup_guide_row_sub"))
+        self.btn_streaming_guide.connect("clicked", lambda *_: i18n.open_service_guide("", self))
+        self.group_streaming.set_header_suffix(self.btn_streaming_guide)
+
         self.qobuz_row = Adw.SwitchRow()
         self.qobuz_row.set_title("Qobuz")
         self.qobuz_row.set_subtitle(i18n.t("prefs.qobuz_desc"))
@@ -116,6 +123,13 @@ class PreferencesDialog(Adw.PreferencesWindow):
             self.spotify_row.set_active(self.cfg.get("spotify_enabled", True))
             self.spotify_row.connect("notify::active", self._on_service_changed, "spotify_enabled")
             self.group_streaming.add(self.spotify_row)
+        if ROON_AVAILABLE:
+            self.roon_row = Adw.SwitchRow()
+            self.roon_row.set_title("Roon")
+            self.roon_row.set_subtitle(i18n.t("prefs.roon_desc"))
+            self.roon_row.set_active(self.cfg.get("roon_enabled", True))
+            self.roon_row.connect("notify::active", self._on_service_changed, "roon_enabled")
+            self.group_streaming.add(self.roon_row)
         self.page_general.add(self.group_streaming)
 
         self.add(self.page_general)
@@ -449,8 +463,15 @@ class PreferencesDialog(Adw.PreferencesWindow):
 
         self.group_behavior.set_title(i18n.t("prefs.behavior_group"))
         self.group_streaming.set_title(i18n.t("prefs.streaming_group"))
+        if hasattr(self, "btn_streaming_guide"):
+            self.btn_streaming_guide.set_label(i18n.t("service.setup_guide_short"))
+            self.btn_streaming_guide.set_tooltip_text(i18n.t("service.setup_guide_row_sub"))
         self.qobuz_row.set_subtitle(i18n.t("prefs.qobuz_desc"))
         self.tidal_row.set_subtitle(i18n.t("prefs.tidal_desc" if TIDAL_AVAILABLE else "prefs.tidal_coming_soon"))
+        if hasattr(self, "spotify_row"):
+            self.spotify_row.set_subtitle(i18n.t("prefs.spotify_desc"))
+        if hasattr(self, "roon_row"):
+            self.roon_row.set_subtitle(i18n.t("prefs.roon_desc"))
         self.close_tray_row.set_title(i18n.t("prefs.close_to_tray"))
         self.close_tray_row.set_subtitle(i18n.t("prefs.close_to_tray_desc"))
 

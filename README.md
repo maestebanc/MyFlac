@@ -30,9 +30,11 @@ MyFlac and [MyTag](https://maestebanc.github.io/MyTag/) are designed as companio
 
 ## Key Features
 
+- **Roon Server & Bit-Perfect Roon Bridge Integration**: Turn any Linux desktop into both a native GNOME Roon controller and a lossless **Roon Bridge** audio endpoint (SlimProto TCP `3483`, up to 24-bit / 192 kHz FLAC & PCM routed straight into MyFlac's Bit-Perfect ALSA engine or UPnP output). Includes automatic SOOD LAN discovery, unified global search across your local Roon library and linked Qobuz/TIDAL accounts, playlists, and Live Radio.
 - **Official Qobuz Hi-Res Streaming**: Browse and stream millions of studio master FLAC albums up to 24-bit / 192 kHz directly inside MyFlac. Genre filters, editorial releases, and personal favorites with seamless one-click web login.
-- **Native Spotify Integration**: Explore new releases, featured playlists, your personal playlists, full paginated artist discographies (albums, singles/EPs, compilations), and saved favorites with one-click OAuth 2.0 PKCE browser login. Automatically suspends Bit-Perfect exclusive mode and UPnP / DLNA remote outputs while listening to Spotify (320 kbps), seamlessly restoring your exclusive DAC or network streamer when returning to your local library or Qobuz Hi-Res.
+- **Native Spotify Integration**: Explore new releases, featured playlists, your personal playlists, full paginated artist discographies (albums, singles/EPs, compilations), and saved favorites with one-click OAuth 2.0 PKCE browser login. Automatically suspends Bit-Perfect exclusive mode and UPnP / DLNA remote outputs while listening to Spotify (320 kbps), seamlessly restoring your exclusive DAC or network streamer when returning to your local library, Roon, or Qobuz Hi-Res.
 - **UPnP / DLNA Network Streaming**: Cast your local music library and lossless streaming playback to any UPnP / DLNA compliant network receiver, streamer, or amplifier in bit-perfect lossless quality with live transport control and real-time metadata.
+- **Original-Year Discography Sorting, Live Links & Full Session Restore**: Sort artist discographies ascending or descending by **Original Release Year** (ignoring remaster/reissue dates), Relevance, or Title, with sticky artist and album headers while scrolling. Click any **Artist** or **Album** name in the bottom transport bar, album header, or right-hand inspector panel to jump straight to that artist's discography or album tracklist on the active service with live orange playing indicators — and reopen MyFlac right where you left off (same service, open album, and active track ready to resume).
 - **Pure Bit-Perfect Playback**: Direct hardware access to your DAC via exclusive ALSA (`hw:CARD=...,DEV=...`), negotiated with PipeWire/WirePlumber through the standard `org.freedesktop.ReserveDevice1` D-Bus protocol. No mixer, no digital volume (fixed at 0 dB), no dithering.
   - **Per-device**: enable *Bit-Perfect exclusive mode* for each DAC from the output selector; other outputs keep using the system mixer.
   - **Honest status**: the output selector shows what really reaches the DAC — `Bit-perfect · 192 kHz` when samples arrive untouched, *Resampled to 96 kHz* when the track exceeds the DAC's maximum rate, or *Reduced to 16 bits* if the DAC cannot take the track's bit depth.
@@ -80,18 +82,18 @@ Install from the official MyFlac repository and get automatic updates through GN
 flatpak install --from https://maestebanc.github.io/MyFlac/myflac.flatpakref
 ```
 
-Or click **Install MyFlac** on the [official website](https://maestebanc.github.io/MyFlac/). The standalone `myflac-0.3.0.flatpak` bundle from the releases page also receives updates from the repository.
+Or click **Install MyFlac** on the [official website](https://maestebanc.github.io/MyFlac/). The standalone `myflac-0.4.0.flatpak` bundle from the releases page also receives updates from the repository.
 
 ### Fedora / RHEL (RPM)
 
 ```bash
-sudo dnf install ./myflac-0.3.0-1.noarch.rpm
+sudo dnf install ./myflac-0.4.0-1.noarch.rpm
 ```
 
 ### Debian / Ubuntu (24.04 LTS+, Debian 13+)
 
 ```bash
-sudo apt install ./myflac_0.3.0-1_all.deb
+sudo apt install ./myflac_0.4.0-1_all.deb
 ```
 
 ### Arch Linux
@@ -99,7 +101,7 @@ sudo apt install ./myflac_0.3.0-1_all.deb
 Install the pre-built package with `pacman`:
 
 ```bash
-sudo pacman -U myflac-0.3.0-1-any.pkg.tar.zst
+sudo pacman -U myflac-0.4.0-1-any.pkg.tar.zst
 ```
 
 Or build from source using the included `PKGBUILD`:
@@ -108,6 +110,52 @@ Or build from source using the included `PKGBUILD`:
 cd packaging/arch
 makepkg -si
 ```
+
+---
+
+## Service & Audio Configuration Guide
+
+You can show or hide individual streaming tabs at any time from **Preferences (`Ctrl+,`) → General → Streaming Services**.
+
+### 1. Local & Network Music Libraries (SMB / NFS)
+1. Open **Preferences (`Ctrl+,`) → Library** (or use the first-run welcome assistant).
+2. Add one or more local folders or mounted NAS shares (SMB/CIFS or NFS). Cover art, LRC lyrics, and session restore run asynchronously in the background so network shares never freeze the interface.
+3. Click **Scan for new tracks** anytime you add albums, or **Reset database** for a full clean re-index.
+
+### 2. Bit-Perfect Exclusive Mode & Native DSD
+1. Click the **Audio Output** button (speaker icon in the transport bar) and select your USB or PCI DAC (not *System default*).
+2. Toggle **Bit-Perfect exclusive mode** on for that DAC (or press `Ctrl+E`).
+3. MyFlac negotiates exclusive hardware access (`hw:CARD=...,DEV=...`) with PipeWire/WirePlumber via `org.freedesktop.ReserveDevice1`:
+   - Sample rate and bit depth switch automatically to match each track (`44.1`–`384 kHz`, `16`/`24`/`32-bit`, or native `DSD_U32_BE` on DSD-capable DACs).
+   - If your DAC exposes a hardware mixer, MyFlac's volume slider controls the DAC's internal attenuator while keeping the digital PCM/DSD stream untouched at `0 dB`.
+   - Pausing or stopping playback for 10 seconds automatically hands the DAC back to PipeWire so desktop audio keeps working seamlessly.
+
+### 3. Roon Server & Bit-Perfect Roon Bridge
+MyFlac acts simultaneously as a **Roon Core controller** (browsing, unified search across local files + linked Qobuz/TIDAL, playlists, and Live Radio) and a **Bit-Perfect Roon Bridge audio endpoint** (receiving lossless FLAC/PCM up to 24-bit / 192 kHz directly into MyFlac's audio engine):
+
+1. **Connect to Roon Core**: Open the **Roon** tab in MyFlac and click **Configure Roon**. MyFlac automatically discovers Roon Servers on your LAN via SOOD (`UDP 9003`), or you can enter your Roon Server's IP and port (`9330` by default) manually and click **Connect**.
+2. **Authorize the Extension in Roon**: Open the official Roon app on any device, go to **Settings → Extensions**, and click **Enable** next to **MyFlac Hi-Res Player**.
+3. **Enable the «MyFlac» Audio Zone in Roon**:
+   - In Roon, go to **Settings → Setup** and make sure **Enable Squeezebox Support** is turned **On** (MyFlac uses Roon's lossless SlimProto `TCP 3483` streaming transport, which requires zero external daemons or proprietary binaries).
+   - Go to **Settings → Audio**, find **MyFlac** under the *Squeezebox* section, click **Enable**, and name it `MyFlac`.
+   - Once enabled, pressing Play on any album, track, or radio station in MyFlac's **Roon** tab streams bit-perfect audio directly through MyFlac's configured DAC (including ALSA Bit-Perfect exclusive mode), oscilloscope, synced lyrics, and Wikipedia/Discogs inspector!
+
+### 4. Qobuz Hi-Res
+1. Open the **Qobuz** tab and click **Sign in**. Built-in client credentials work out of the box with zero manual API setup.
+2. Sign in with your Qobuz email/password or via the embedded web login (on native RPM/DEB/Arch packages, install `webkitgtk-6.0` / `gir1.2-webkit-6.0` if you sign in through Google or Apple SSO; Flatpak includes everything).
+3. Streams studio master FLAC up to **24-bit / 192 kHz** compatible with Bit-Perfect exclusive mode and UPnP / DLNA casting.
+
+### 5. Spotify
+1. Requires an active **Spotify Premium** subscription.
+2. Open the **Spotify** tab and click **Sign in with Spotify** — your default browser opens a secure OAuth 2.0 PKCE authorization page and returns automatically to MyFlac.
+3. Flatpak includes all dependencies out of the box; on native RPM/DEB/Arch packages, make sure `yt-dlp` is installed.
+4. While browsing or playing Spotify (`320 kbps`), MyFlac automatically suspends Bit-Perfect exclusive mode and remote UPnP outputs (routing cleanly through PipeWire), and **automatically restores** your exclusive DAC or UPnP streamer as soon as you switch back to Local Library, Roon, or Qobuz.
+
+### 6. UPnP / DLNA Network Streamers
+1. Connect your Linux PC and your UPnP / DLNA streamer, AV receiver, or network amplifier to the same local network.
+2. Click the **Audio Output** button in MyFlac: discovered UPnP / DLNA renderers appear automatically under **Network Outputs**.
+3. Select your streamer to send untouched local files and lossless Qobuz streams over HTTP.
+   - *Firewall tip*: Because UPnP renderers pull the audio stream back from MyFlac's local HTTP media gateway, ensure your Linux firewall (`firewalld` or `ufw`) allows incoming TCP connections from your LAN subnet if playback stays at `0:00`.
 
 ---
 

@@ -24,7 +24,7 @@ log = get_logger("app")
 
 # Preferencias que se aplican en vivo al cambiarlas en el diálogo
 LIVE_PREF_KEYS = ("audio_device_id", "language", "oscilloscope_enabled", "backdrop_enabled",
-                  "backdrop_intensity", "qobuz_enabled", "tidal_enabled")
+                  "backdrop_intensity", "qobuz_enabled", "tidal_enabled", "spotify_enabled", "roon_enabled")
 
 
 class MyFlacApplication(Adw.Application):
@@ -153,7 +153,7 @@ class MyFlacApplication(Adw.Application):
         if changed & {"backdrop_enabled", "backdrop_intensity"}:
             self.window.apply_backdrop_settings()
 
-        if changed & {"qobuz_enabled", "tidal_enabled"}:
+        if changed & {"qobuz_enabled", "tidal_enabled", "spotify_enabled", "roon_enabled"}:
             self.window.apply_streaming_services()
 
         if "oscilloscope_enabled" in changed:

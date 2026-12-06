@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MyFlac — Reproductor de música Hi-Res y Bit-Perfect para Linux</title>
-  <meta name="description" content="MyFlac es un reproductor de música audiófilo y gratuito para Linux y GNOME: sonido bit-perfect, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA, DSD nativo, letras sincronizadas y fichas de Wikipedia y Discogs.">
+  <meta name="description" content="MyFlac es un reproductor de música audiófilo y gratuito para Linux y GNOME: sonido bit-perfect, integración con Roon Server y Roon Bridge, streaming de Qobuz Hi-Res y Spotify, emisión UPnP / DLNA, DSD nativo y letras sincronizadas.">
   <!-- Buscadores: dirección canónica, versiones por idioma y ficha de aplicación -->
   <link rel="canonical" href="https://maestebanc.github.io/MyFlac/">
   <link rel="alternate" hreflang="es" href="https://maestebanc.github.io/MyFlac/">
   <link rel="alternate" hreflang="en" href="https://maestebanc.github.io/MyFlac/en/">
   <link rel="alternate" hreflang="ca" href="https://maestebanc.github.io/MyFlac/ca/">
   <link rel="alternate" hreflang="x-default" href="https://maestebanc.github.io/MyFlac/en/">
-  <meta name="keywords" content="reproductor de música Linux, bit-perfect, Qobuz, Spotify, UPnP, DLNA, DSD nativo, FLAC, Hi-Res, audiófilo, DAC, GNOME, GTK4, Libadwaita, Flatpak, PipeWire, ALSA">
+  <meta name="keywords" content="reproductor de música Linux, bit-perfect, Roon, Roon Bridge, Qobuz, Spotify, UPnP, DLNA, DSD nativo, FLAC, Hi-Res, audiófilo, DAC, GNOME, GTK4, Libadwaita, Flatpak, PipeWire, ALSA">
   <meta name="author" content="Miguel Angel Esteban">
   <meta name="robots" content="index, follow">
   <meta name="google-site-verification" content="VkoIGFAX1H_xr_B3RrxuAwMoASh3KFmEpVww2xi6n8g">
@@ -20,11 +20,11 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "MyFlac",
-  "description": "Reproductor de música audiófilo para Linux y GNOME: sonido bit-perfect por ALSA exclusivo, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA, DSD nativo, volumen por hardware del DAC, letras sincronizadas y fichas de Wikipedia y Discogs.",
+  "description": "Reproductor de música audiófilo para Linux y GNOME: sonido bit-perfect por ALSA exclusivo, integración con Roon Server y receptor Bit-Perfect Roon Bridge, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA, DSD nativo, volumen por hardware del DAC, letras sincronizadas y fichas de Wikipedia y Discogs.",
   "applicationCategory": "MultimediaApplication",
   "applicationSubCategory": "Music player",
   "operatingSystem": "Linux",
-  "softwareVersion": "0.3.0",
+  "softwareVersion": "0.4.0",
   "url": "https://maestebanc.github.io/MyFlac/",
   "downloadUrl": "https://maestebanc.github.io/MyFlac/myflac.flatpakref",
   "installUrl": "https://maestebanc.github.io/MyFlac/myflac.flatpakref",
@@ -67,7 +67,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=0.3.0">
+  <link rel="stylesheet" href="style.css?v=0.4.0">
 
   <!-- Open Graph / WhatsApp / Facebook -->
   <meta property="og:type" content="website">
@@ -75,7 +75,7 @@
   <meta property="og:site_name" content="MyFlac">
   <meta property="og:url" content="https://maestebanc.github.io/MyFlac/">
   <meta property="og:title" content="MyFlac — Reproductor de música Hi-Res y Bit-Perfect para Linux">
-  <meta property="og:description" content="Reproductor audiófilo nativo GTK4/Libadwaita con sonido bit-perfect, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA, DSD nativo, volumen del DAC y letras sincronizadas.">
+  <meta property="og:description" content="Reproductor audiófilo nativo GTK4/Libadwaita con sonido bit-perfect, Roon Server y Roon Bridge integrado, streaming de Qobuz Hi-Res y Spotify, emisión UPnP / DLNA, DSD nativo y letras sincronizadas.">
   <meta property="og:image" content="https://maestebanc.github.io/MyFlac/assets/og-preview.jpg">
   <meta property="og:image:secure_url" content="https://maestebanc.github.io/MyFlac/assets/og-preview.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -86,7 +86,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://maestebanc.github.io/MyFlac/">
   <meta name="twitter:title" content="MyFlac — Reproductor de música Hi-Res y Bit-Perfect para Linux">
-  <meta name="twitter:description" content="Reproductor audiófilo nativo GTK4/Libadwaita con sonido bit-perfect, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA, DSD nativo, volumen del DAC y letras sincronizadas.">
+  <meta name="twitter:description" content="Reproductor audiófilo nativo GTK4/Libadwaita con sonido bit-perfect, Roon Server y Roon Bridge integrado, streaming de Qobuz Hi-Res y Spotify, emisión UPnP / DLNA, DSD nativo y letras sincronizadas.">
   <meta name="twitter:image" content="https://maestebanc.github.io/MyFlac/assets/og-preview.jpg">
 </head>
 <body>
@@ -105,7 +105,7 @@
           <img src="assets/icon.svg" alt="MyFlac Logo" class="brand-icon" width="34" height="34">
         </span>
         <span class="brand-name">MyFlac</span>
-        <span class="version-badge">v0.3.0</span>
+        <span class="version-badge">v0.4.0</span>
       </a>
 
       <nav class="nav-menu" id="navMenu">
@@ -114,6 +114,7 @@
         <a href="#screenshots" class="nav-link" data-i18n="nav_screenshots">Capturas</a>
         <a href="#formats" class="nav-link" data-i18n="nav_formats">Formatos</a>
         <a href="#download" class="nav-link" data-i18n="nav_download">Descargar</a>
+        <a href="#faq" class="nav-link" data-i18n="nav_faq">Guía y FAQ</a>
         <a href="https://ko-fi.com/marianitu" target="_blank" rel="noopener noreferrer" class="nav-link kofi-link" title="Ko-fi">
           <span>☕</span> <span data-i18n="nav_kofi">¡Dame argo!</span>
         </a>
@@ -165,7 +166,7 @@
       <div class="container hero-container">
         <div class="hero-badge">
           <span class="badge-dot"></span>
-          <span data-i18n="hero_badge">Versión 0.3.0 • Qobuz Hi-Res, Spotify Integrado y Emisión en Red UPnP / DLNA</span>
+          <span data-i18n="hero_badge">Versión 0.4.0 • Roon Server &amp; Bridge, Qobuz Hi-Res, Spotify y UPnP / DLNA</span>
         </div>
 
         <h1 class="hero-title" data-i18n="hero_title">
@@ -173,7 +174,7 @@
         </h1>
 
         <p class="hero-subtitle" data-i18n="hero_subtitle">
-          Un reproductor audiófilo moderno para Linux y GNOME. Sonido bit-perfect directo a tu DAC, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA a tus receptores y streamers, letras sincronizadas en tiempo real y fichas de Wikipedia y Discogs.
+          Un reproductor audiófilo moderno para Linux y GNOME. Sonido bit-perfect directo a tu DAC, integración con Roon Server y receptor Roon Bridge sin pérdidas, Qobuz Hi-Res y Spotify integrados, emisión UPnP / DLNA, letras sincronizadas y fichas de Wikipedia y Discogs.
         </p>
 
         <!-- Telemetry / Audio Specs Bar -->
@@ -186,7 +187,7 @@
           <div class="telemetry-sep"></div>
           <div class="telemetry-item">
             <span class="telemetry-dot dot-blue"></span>
-            <span class="telemetry-label">Qobuz &amp; Spotify</span>
+            <span class="telemetry-label">Roon · Qobuz · Spotify</span>
             <span class="telemetry-val">24/192 FLAC · 320k</span>
           </div>
           <div class="telemetry-sep"></div>
@@ -211,7 +212,7 @@
               <line x1="12" y1="15" x2="12" y2="3"></line>
             </svg>
             <span class="btn-install-text">
-              <span data-i18n="btn_install">Instalar MyFlac v0.3.0</span>
+              <span data-i18n="btn_install">Instalar MyFlac v0.4.0</span>
               <small data-i18n="btn_install_sub">Flatpak · actualizaciones automáticas</small>
             </span>
           </a>
@@ -222,6 +223,14 @@
               <path d="m14 14 2-2-2-2"></path>
             </svg>
             <span data-i18n="btn_other_packages">RPM · DEB · Arch Linux</span>
+          </a>
+          <a href="#faq" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span data-i18n="nav_faq">Guía y FAQ</span>
           </a>
           <a href="https://github.com/maestebanc/MyFlac" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
             <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
@@ -344,12 +353,13 @@
           <!-- Stage 1: Sources -->
           <div class="signal-node">
             <div class="node-step">STAGE 01 · SOURCE</div>
-            <h3 class="node-title" data-i18n="sig_node1_title">Colección Local, Qobuz Hi-Res y Spotify</h3>
+            <h3 class="node-title" data-i18n="sig_node1_title">Colección Local, Roon, Qobuz Hi-Res y Spotify</h3>
             <p class="node-desc" data-i18n="sig_node1_desc">
-              Archivos locales o en red (SMB / NFS) en FLAC, WAV, AIFF, ALAC y DSD, catálogo oficial de Qobuz Studio Master hasta 24-bit / 192 kHz y exploración nativa de Spotify.
+              Archivos locales o en red (SMB / NFS) en FLAC, WAV, AIFF, ALAC y DSD, servidor Roon Core con puente Roon Bridge sin pérdidas, catálogo oficial de Qobuz Studio Master hasta 24/192 y exploración nativa de Spotify.
             </p>
             <div class="node-tags">
               <span>FLAC 24/384</span>
+              <span>Roon Bridge 24/192</span>
               <span>DSD64 / DSD128</span>
               <span>Qobuz 24/192</span>
               <span>Spotify 320k</span>
@@ -410,6 +420,53 @@
         </div>
 
         <div class="features-grid" id="features">
+          <!-- Card Roon Server & Bridge (New in v0.4.0, Bento Wide) -->
+          <div class="feature-card bento-wide highlight-roon">
+            <div class="card-top-row">
+              <div class="feature-icon icon-roon">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <line x1="12" y1="3" x2="12" y2="5"></line>
+                  <line x1="12" y1="19" x2="12" y2="21"></line>
+                  <line x1="3" y1="12" x2="5" y2="12"></line>
+                  <line x1="19" y1="12" x2="21" y2="12"></line>
+                </svg>
+              </div>
+              <div class="card-tag-new tag-roon" data-i18n="card_tag_roon">Nuevo · v0.4.0</div>
+            </div>
+            <h3 class="feature-title" data-i18n="feat_roon_title">Roon Server y Receptor Bit-Perfect Roon Bridge</h3>
+            <p class="feature-desc" data-i18n="feat_roon_desc">
+              Convierte tu equipo Linux en mando nativo de Roon Core y receptor de audio sin pérdidas Roon Bridge a la vez, sin demonios externos. Autodescubrimiento SOOD en red local, flujo FLAC y PCM hasta 24-bit / 192 kHz directo a tu DAC exclusivo ALSA, búsqueda global unificada (biblioteca local y Qobuz / TIDAL en Roon), playlists y Live Radio.
+            </p>
+            <div class="feature-specs">
+              <span>Roon Bridge 24/192</span>
+              <span>Búsqueda Unificada</span>
+              <span>Autodescubrimiento LAN</span>
+              <span>Live Radio</span>
+            </div>
+          </div>
+
+          <!-- Card Original Year Sorting & Interactive Navigation (New in v0.4.0) -->
+          <div class="feature-card">
+            <div class="card-top-row">
+              <div class="feature-icon icon-amber">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="4" y1="6" x2="16" y2="6"></line>
+                  <line x1="4" y1="12" x2="13" y2="12"></line>
+                  <line x1="4" y1="18" x2="10" y2="18"></line>
+                  <polyline points="15 15 18 18 21 15"></polyline>
+                  <line x1="18" y1="10" x2="18" y2="18"></line>
+                </svg>
+              </div>
+              <div class="card-tag-new tag-roon" data-i18n="card_tag_roon">Nuevo · v0.4.0</div>
+            </div>
+            <h3 class="feature-title" data-i18n="feat_nav_title">Año Original y Navegación Viva</h3>
+            <p class="feature-desc" data-i18n="feat_nav_desc">
+              Ordena las discografías de cualquier artista en sentido ascendente o descendente por su año real de publicación original (ignorando reediciones), relevancia o título con cabeceras fijas. Pulsa en cualquier artista o álbum para saltar a su ficha en vivo y retoma al abrir exactamente el último servicio, disco y canción.
+            </p>
+          </div>
+
           <!-- Card Qobuz (Featured Bento Wide) -->
           <div class="feature-card bento-wide highlight-qobuz">
             <div class="card-top-row">
@@ -433,7 +490,7 @@
             </div>
           </div>
 
-          <!-- Card Spotify (New in v0.3.0) -->
+          <!-- Card Spotify -->
           <div class="feature-card highlight-spotify">
             <div class="card-top-row">
               <div class="feature-icon icon-spotify">
@@ -444,7 +501,7 @@
                   <path d="M7.5 8.5c3.4-1.2 7.2-.9 10.2.8"></path>
                 </svg>
               </div>
-              <div class="card-tag-new tag-spotify" data-i18n="card_tag_spotify">Nuevo · v0.3.0</div>
+              <div class="card-tag-new tag-spotify" data-i18n="card_tag_spotify">Spotify Premium</div>
             </div>
             <h3 class="feature-title" data-i18n="feat_spotify_title">Spotify Integrado Nativo</h3>
             <p class="feature-desc" data-i18n="feat_spotify_desc">
@@ -501,7 +558,7 @@
             </div>
             <h3 class="feature-title" data-i18n="feat_lyrics_title">Letras Sincronizadas estilo Roon</h3>
             <p class="feature-desc" data-i18n="feat_lyrics_desc">
-              Descarga automática de letras sincronizadas (LRC) para tu música local, Qobuz y Spotify. El verso activo destaca con desplazamiento suave centrado en pantalla y puedes hacer clic en cualquier línea para saltar a ese segundo exacto.
+              Descarga automática de letras sincronizadas (LRC) para tu música local, Roon, Qobuz y Spotify. El verso activo destaca con desplazamiento suave centrado en pantalla y puedes hacer clic en cualquier línea para saltar a ese segundo exacto.
             </p>
             <div class="feature-specs">
               <span>LRCLIB Auto-Sync</span>
@@ -584,6 +641,7 @@
         </div>
 
         <div class="formats-pills">
+          <span class="format-pill roon-pill"><strong>Roon Core &amp; Bridge</strong> <span data-i18n="fmt_roon">(receptor FLAC/PCM hasta 24/192)</span></span>
           <span class="format-pill qobuz-pill"><strong>Qobuz Hi-Res</strong> <span data-i18n="fmt_qobuz">(FLAC streaming hasta 24/192)</span></span>
           <span class="format-pill spotify-pill"><strong>Spotify</strong> <span data-i18n="fmt_spotify">(requiere cuenta Premium · 320 kbps)</span></span>
           <span class="format-pill upnp-pill"><strong>UPnP / DLNA</strong> <span data-i18n="fmt_upnp">(receptores y streamers de red)</span></span>
@@ -603,7 +661,7 @@
     <section class="download-section" id="download">
       <div class="container">
         <div class="section-header">
-          <span class="section-eyebrow">RELEASE v0.3.0</span>
+          <span class="section-eyebrow">RELEASE v0.4.0</span>
           <h2 class="section-title" data-i18n="dl_title">Descarga e Instalación</h2>
           <p class="section-subtitle" data-i18n="dl_subtitle">
             Elige el paquete adecuado para tu distribución GNU/Linux.
@@ -629,8 +687,8 @@
             <a href="myflac.flatpakref" type="application/vnd.flatpak.ref" class="btn btn-primary btn-block" data-i18n="dl_flatpak_install">
               Instalar con actualizaciones automáticas
             </a>
-            <a href="https://github.com/maestebanc/MyFlac/releases/download/v0.3.0/myflac-0.3.0.flatpak" class="dl-alt-link" data-i18n="dl_flatpak_bundle">
-              o descarga el paquete .flatpak (11.8 MB)
+            <a href="https://github.com/maestebanc/MyFlac/releases/download/v0.4.0/myflac-0.4.0.flatpak" class="dl-alt-link" data-i18n="dl_flatpak_bundle">
+              o descarga el paquete .flatpak (11.9 MB)
             </a>
           </div>
 
@@ -645,11 +703,11 @@
             </div>
             <p class="dl-desc" data-i18n="dl_rpm_desc">Integración completa con el sistema para Fedora 40/41/42+ y distribuciones RPM.</p>
             <div class="code-box">
-              <code>sudo dnf install ./myflac-0.3.0-1.noarch.rpm</code>
-              <button class="code-copy-btn" data-copy="sudo dnf install ./myflac-0.3.0-1.noarch.rpm" title="Copiar comando" data-i18n="copy_btn">Copiar</button>
+              <code>sudo dnf install ./myflac-0.4.0-1.noarch.rpm</code>
+              <button class="code-copy-btn" data-copy="sudo dnf install ./myflac-0.4.0-1.noarch.rpm" title="Copiar comando" data-i18n="copy_btn">Copiar</button>
             </div>
-            <a href="https://github.com/maestebanc/MyFlac/releases/download/v0.3.0/myflac-0.3.0-1.noarch.rpm" class="btn btn-secondary btn-block" data-i18n="dl_rpm_btn">
-              Descargar .rpm (764 KB)
+            <a href="https://github.com/maestebanc/MyFlac/releases/download/v0.4.0/myflac-0.4.0-1.noarch.rpm" class="btn btn-secondary btn-block" data-i18n="dl_rpm_btn">
+              Descargar .rpm (895 KB)
             </a>
           </div>
 
@@ -664,11 +722,11 @@
             </div>
             <p class="dl-desc" data-i18n="dl_deb_desc">Paquete deb estándar con resolución de dependencias mediante apt.</p>
             <div class="code-box">
-              <code>sudo apt install ./myflac_0.3.0-1_all.deb</code>
-              <button class="code-copy-btn" data-copy="sudo apt install ./myflac_0.3.0-1_all.deb" title="Copiar comando" data-i18n="copy_btn">Copiar</button>
+              <code>sudo apt install ./myflac_0.4.0-1_all.deb</code>
+              <button class="code-copy-btn" data-copy="sudo apt install ./myflac_0.4.0-1_all.deb" title="Copiar comando" data-i18n="copy_btn">Copiar</button>
             </div>
-            <a href="https://github.com/maestebanc/MyFlac/releases/download/v0.3.0/myflac_0.3.0-1_all.deb" class="btn btn-secondary btn-block" data-i18n="dl_deb_btn">
-              Descargar .deb (295 KB)
+            <a href="https://github.com/maestebanc/MyFlac/releases/download/v0.4.0/myflac_0.4.0-1_all.deb" class="btn btn-secondary btn-block" data-i18n="dl_deb_btn">
+              Descargar .deb (330 KB)
             </a>
           </div>
 
@@ -683,13 +741,149 @@
             </div>
             <p class="dl-desc" data-i18n="dl_arch_desc">Paquete binario optimizado con compresión zstandard para pacman.</p>
             <div class="code-box">
-              <code>sudo pacman -U myflac-0.3.0-1-any.pkg.tar.zst</code>
-              <button class="code-copy-btn" data-copy="sudo pacman -U myflac-0.3.0-1-any.pkg.tar.zst" title="Copiar comando" data-i18n="copy_btn">Copiar</button>
+              <code>sudo pacman -U myflac-0.4.0-1-any.pkg.tar.zst</code>
+              <button class="code-copy-btn" data-copy="sudo pacman -U myflac-0.4.0-1-any.pkg.tar.zst" title="Copiar comando" data-i18n="copy_btn">Copiar</button>
             </div>
-            <a href="https://github.com/maestebanc/MyFlac/releases/download/v0.3.0/myflac-0.3.0-1-any.pkg.tar.zst" class="btn btn-secondary btn-block" data-i18n="dl_arch_btn">
-              Descargar .pkg.tar.zst (354 KB)
+            <a href="https://github.com/maestebanc/MyFlac/releases/download/v0.4.0/myflac-0.4.0-1-any.pkg.tar.zst" class="btn btn-secondary btn-block" data-i18n="dl_arch_btn">
+              Descargar .pkg.tar.zst (403 KB)
             </a>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ & Service Setup Guide Section -->
+    <section class="faq-section" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="faq_eyebrow">Configuración y Ayuda</span>
+          <h2 class="section-title" data-i18n="faq_title">Guía de Servicios y Preguntas Frecuentes</h2>
+          <p class="section-subtitle" data-i18n="faq_subtitle">
+            Cómo configurar paso a paso Roon, Qobuz Hi-Res, Spotify, tu DAC en modo Bit-Perfect y la emisión en red UPnP / DLNA.
+          </p>
+        </div>
+
+        <div class="faq-list">
+          <!-- FAQ 1: Roon -->
+          <details class="faq-item" id="faq-roon" open>
+            <summary class="faq-question">
+              <span class="faq-q-left">
+                <span class="faq-tag tag-roon-faq">Roon</span>
+                <span data-i18n="faq_q1">¿Cómo configuro Roon Server y el receptor Bit-Perfect Roon Bridge en MyFlac?</span>
+              </span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              <p data-i18n="faq_a1_1">1. Conecta con tu Roon Core: abre la pestaña Roon en MyFlac y pulsa Configurar Roon. MyFlac detectará automáticamente tu servidor en la red local (SOOD UDP 9003) o puedes escribir su IP y puerto (9330 por defecto).</p>
+              <p data-i18n="faq_a1_2">2. Autoriza la extensión: en la app oficial de Roon entra en Ajustes → Extensiones y pulsa Activar (Enable) junto a «MyFlac Hi-Res Player».</p>
+              <p data-i18n="faq_a1_3">3. Habilita la zona de audio «MyFlac»: en Roon ve a Ajustes → Configuración y activa «Permitir compatibilidad con Squeezebox». Después entra en Ajustes → Audio, busca «MyFlac» en el bloque Squeezebox y pulsa Activar. Desde ese momento MyFlac reproducirá tu biblioteca de Roon, tus cuentas vinculadas de Qobuz o TIDAL y Live Radio en FLAC/PCM hasta 24-bit / 192 kHz directamente por tu DAC Bit-Perfect, con osciloscopio, letras y fichas.</p>
+            </div>
+          </details>
+
+          <!-- FAQ 2: Qobuz -->
+          <details class="faq-item" id="faq-qobuz">
+            <summary class="faq-question">
+              <span class="faq-q-left">
+                <span class="faq-tag">Qobuz</span>
+                <span data-i18n="faq_q2">¿Cómo inicio sesión y reproduzco en Qobuz Hi-Res?</span>
+              </span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              <p data-i18n="faq_a2_1">MyFlac incluye soporte directo para Qobuz sin necesidad de configurar claves ni credenciales de desarrollador manualmente. Solo tienes que abrir la pestaña Qobuz y pulsar Iniciar sesión con tu correo/contraseña o mediante la ventana web integrada.</p>
+              <p data-i18n="faq_a2_2">En Flatpak todo viene incluido de serie; si usas paquetes nativos (RPM, DEB o Arch) e inicias sesión mediante cuenta de Google o Apple, instala el paquete opcional webkitgtk-6.0 (gir1.2-webkit-6.0). La reproducción alcanza calidad Studio Master FLAC hasta 24-bit / 192 kHz y funciona tanto con salida exclusiva ALSA como con streamers UPnP / DLNA.</p>
+            </div>
+          </details>
+
+          <!-- FAQ 3: Spotify -->
+          <details class="faq-item" id="faq-spotify">
+            <summary class="faq-question">
+              <span class="faq-q-left">
+                <span class="faq-tag">Spotify</span>
+                <span data-i18n="faq_q3">¿Qué requisitos tiene Spotify integrado y qué ocurre con el modo Bit-Perfect?</span>
+              </span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              <p data-i18n="faq_a3_1">Requiere una suscripción activa a Spotify Premium. Abre la pestaña Spotify y pulsa Iniciar sesión: se abrirá tu navegador habitual para autorizar la cuenta de forma segura por OAuth 2.0 PKCE en un clic. En Flatpak viene todo incluido; en paquetes nativos asegúrate de tener instalado yt-dlp.</p>
+              <p data-i18n="faq_a3_2">Mientras usas Spotify (320 kbps), MyFlac suspende automáticamente el modo exclusivo Bit-Perfect y las salidas UPnP / DLNA para enrutar el audio por el mezclador del sistema sin tocar tus preferencias, y restaura tu DAC exclusivo o streamer de red en cuanto vuelves a tu biblioteca local, Roon o Qobuz.</p>
+            </div>
+          </details>
+
+          <!-- FAQ 4: Bit-Perfect & DSD -->
+          <details class="faq-item" id="faq-bitperfect">
+            <summary class="faq-question">
+              <span class="faq-q-left">
+                <span class="faq-tag">Bit-Perfect</span>
+                <span data-i18n="faq_q4">¿Cómo activo el modo exclusivo Bit-Perfect, el volumen hardware del DAC y el DSD nativo?</span>
+              </span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              <p data-i18n="faq_a4_1">Pulsa el icono del altavoz en la barra de reproducción, elige tu DAC USB o PCI (no la salida «Predeterminada del sistema») y activa el interruptor Modo exclusivo Bit-Perfect (o pulsa Ctrl+E). Puedes dejarlo activado por dispositivo.</p>
+              <p data-i18n="faq_a4_2">MyFlac negocia la reserva limpia del DAC con PipeWire / WirePlumber mediante ReserveDevice1: envía las muestras intactas a 0 dB cambiando automáticamente de frecuencia (44.1 a 384 kHz o DSD_U32_BE nativo), maneja el control de volumen interno del propio DAC si dispone de él y devuelve la tarjeta al escritorio tras 10 segundos en pausa.</p>
+            </div>
+          </details>
+
+          <!-- FAQ 5: UPnP / DLNA -->
+          <details class="faq-item" id="faq-upnp">
+            <summary class="faq-question">
+              <span class="faq-q-left">
+                <span class="faq-tag">UPnP / DLNA</span>
+                <span data-i18n="faq_q5">¿Cómo envío música a mi streamer o amplificador UPnP / DLNA en red?</span>
+              </span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              <p data-i18n="faq_a5_1">Conecta tu ordenador Linux y tu receptor, amplificador o streamer en la misma red local. Al abrir el selector de salida de audio en MyFlac aparecerán automáticamente los dispositivos UPnP / DLNA descubiertos: selecciónalo para enviar pistas locales y streaming de Qobuz sin pérdidas.</p>
+              <p data-i18n="faq_a5_2">Consejo de cortafuegos: en UPnP es el propio streamer quien descarga el flujo de audio desde el servidor HTTP temporal de MyFlac. Si ves que el receptor recibe la pista pero se queda en 0:00, permite las conexiones entrantes desde tu red local en tu firewall (firewalld o ufw).</p>
+            </div>
+          </details>
+
+          <!-- FAQ 6: Local / NAS & Hiding tabs -->
+          <details class="faq-item" id="faq-library">
+            <summary class="faq-question">
+              <span class="faq-q-left">
+                <span class="faq-tag" data-i18n="faq_tag_lib">Biblioteca</span>
+                <span data-i18n="faq_q6">¿Cómo añado carpetas locales o un NAS (SMB / NFS) y oculto los servicios que no utilizo?</span>
+              </span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              <p data-i18n="faq_a6_1">Abre Preferencias (Ctrl+,) → Biblioteca para añadir tantas carpetas locales o recursos compartidos montados por red (SMB / CIFS o NFS) como quieras. Las carátulas, letras y restauración de sesión se leen en segundo plano para que las unidades en red nunca congelen la interfaz.</p>
+              <p data-i18n="faq_a6_2">Si solo usas tu colección local o únicamente algunos servicios, ve a Preferencias → General → Servicios de Streaming y desactiva con un clic las pestañas de Qobuz, Roon o Spotify que no quieras ver en la barra superior.</p>
+            </div>
+          </details>
+
+          <!-- FAQ 7: Sorting & Links -->
+          <details class="faq-item" id="faq-navigation">
+            <summary class="faq-question">
+              <span class="faq-q-left">
+                <span class="faq-tag" data-i18n="faq_tag_ui">Navegación</span>
+                <span data-i18n="faq_q7">¿Cómo funciona la ordenación por año original y los enlaces rápidos al artista o álbum?</span>
+              </span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              <p data-i18n="faq_a7_1">En la vista de discografía de cualquier artista dispones de selectores para ordenar en sentido ascendente o descendente por Año (priorizando siempre el año real en que se publicó originalmente el álbum y no el de su reedición o remaster), Relevancia o Título, manteniendo fija la cabecera al desplazarte.</p>
+              <p data-i18n="faq_a7_2">Además, puedes pulsar sobre el nombre del artista o del álbum en la barra inferior, en la cabecera del disco o en el panel derecho para ir directamente a todos sus discos o canciones con resaltado naranja en vivo, y al volver a abrir MyFlac se restaura automáticamente el último servicio, álbum y tema donde lo dejaste.</p>
+            </div>
+          </details>
+
+          <!-- FAQ 8: Flatpak vs Native -->
+          <details class="faq-item" id="faq-packages">
+            <summary class="faq-question">
+              <span class="faq-q-left">
+                <span class="faq-tag">Linux</span>
+                <span data-i18n="faq_q8">¿Qué paquete es recomendable instalar: Flatpak o el paquete nativo de mi distribución?</span>
+              </span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              <p data-i18n="faq_a8_1">Recomendamos el paquete Flatpak oficial en cualquier distribución: incluye todas las dependencias listas para usar, tiene permisos configurados para acceder directamente a tu DAC ALSA (/dev/snd) y a tu carpeta de música, y recibe actualizaciones automáticas desde GNOME Software o Discover.</p>
+              <p data-i18n="faq_a8_2">Si prefieres integración directa con el gestor de paquetes del sistema, tienes paquetes nativos ligeros .rpm (Fedora / RHEL / openSUSE), .deb (Debian / Ubuntu) y .pkg.tar.zst (Arch / Manjaro / EndeavourOS) en cada lanzamiento.</p>
+            </div>
+          </details>
         </div>
       </div>
     </section>

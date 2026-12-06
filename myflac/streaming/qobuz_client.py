@@ -642,6 +642,8 @@ class QobuzClient:
         )
         track.stream_resolver = lambda: self.get_stream_info(q_track.id)
         track.stream_id = f"qobuz:{q_track.id}"
+        track._source_album_id = str(q_track.album_id or "")
+        track._source_artist_id = str(q_track.artist_id or "")
         return track
 
     # -- parseo ---------------------------------------------------------------

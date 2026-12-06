@@ -532,19 +532,18 @@ class SpotifyClient:
 
     def get_featured_albums(self, category: str = "new-releases", genre_id: int = 0, limit: int = 30) -> list[QobuzAlbum]:
         """Carga novedades, listas destacadas o listas de usuario."""
+        import datetime
+
         self.last_error = ""
-        genre_term = self._genre_slug(genre_id)
         try:
             if category == "playlists":
                 return self.get_user_playlists()
             if category == "featured":
-                query = f"{genre_term} Hits".strip() if genre_term else "Top Hits"
-                return self._search_playlists(query, limit=limit)
-            # "new-releases" por defecto
-            query = f"{genre_term} tag:new".strip() if genre_term else "tag:new"
-            albums = self._search_albums(query, limit=limit)
-            if not albums and genre_term:
-                albums = self._search_albums(genre_term, limit=limit)
+                return self._search_playlists("Top Hits", limit=limit)
+            yr = datetime.date.today().year
+            albums = self._search_albums(f"year:{yr}", limit=limit)
+            if not albums:
+                albums = self._search_albums(f"year:{yr - 1}", limit=limit)
             return albums
         except Exception as e:
             log.warning("Error cargando destacados de Spotify (%s): %s", category, e)
@@ -998,6 +997,8 @@ class SpotifyClient:
         )
         track.stream_resolver = lambda: self.get_stream_info(q_track)
         track.stream_id = f"spotify:{clean_id}"
+        track._source_album_id = str(q_track.album_id or "")
+        track._source_artist_id = str(q_track.artist_id or "")
         return track
 
     # -------------------------------------------------------------------------

@@ -21,6 +21,7 @@ log = get_logger("ui.tidal_view")
 class TidalView(QobuzView):
     SERVICE = "tidal"
     BADGE = "TIDAL"
+    SUPPORTS_GENRES = False
     CATEGORIES = (("new-releases", "tidal.cat.new_releases"), ("discovery", "tidal.cat.discovery"),
                   ("daily", "tidal.cat.daily"))
 

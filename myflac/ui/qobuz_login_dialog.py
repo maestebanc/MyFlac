@@ -97,6 +97,12 @@ class QobuzWebLoginWindow(Adw.Window):
         btn_other.set_tooltip_text(i18n.t("qobuz.manual_token_btn"))
         btn_other.connect("clicked", self._open_manual_dialog)
         header.pack_end(btn_other)
+
+        btn_guide = Gtk.Button(label=i18n.t("service.setup_guide_short"))
+        btn_guide.add_css_class("flat")
+        btn_guide.set_tooltip_text(i18n.t("service.setup_guide_row_sub"))
+        btn_guide.connect("clicked", lambda *_: i18n.open_service_guide("qobuz", self))
+        header.pack_start(btn_guide)
         vbox.append(header)
 
         self.progress_bar = Gtk.ProgressBar()
@@ -197,7 +203,7 @@ class QobuzAccountDialog(Adw.PreferencesWindow):
         self.on_auth_changed = on_auth_changed
 
         self.set_title(i18n.t("qobuz.dialog.title"))
-        self.set_default_size(480, 360)
+        self.set_default_size(480, 420)
         self.set_modal(True)
         if parent:
             self.set_transient_for(parent)
@@ -223,6 +229,16 @@ class QobuzAccountDialog(Adw.PreferencesWindow):
         sub_row.set_icon_name("audio-card-symbolic")
         group.add(sub_row)
 
+        guide_row = Adw.ActionRow(
+            title=i18n.t("service.setup_guide_row_title", service="Qobuz"),
+            subtitle=i18n.t("service.setup_guide_row_sub"),
+        )
+        guide_row.set_icon_name("help-browser-symbolic")
+        guide_row.set_activatable(True)
+        guide_row.add_suffix(Gtk.Image.new_from_icon_name("adw-external-link-symbolic"))
+        guide_row.connect("activated", lambda *_: i18n.open_service_guide("qobuz", self))
+        group.add(guide_row)
+
         btn_logout = Gtk.Button(label=i18n.t("qobuz.dialog.logout_btn"))
         btn_logout.add_css_class("destructive-action")
         btn_logout.add_css_class("pill")
@@ -247,13 +263,25 @@ class QobuzManualTokenDialog(Adw.PreferencesWindow):
         self.on_auth_changed = on_auth_changed
 
         self.set_title(i18n.t("qobuz.manual_token_dialog_title"))
-        self.set_default_size(500, 460)
+        self.set_default_size(500, 520)
         self.set_modal(True)
         if parent:
             self.set_transient_for(parent)
 
         page = Adw.PreferencesPage()
         self.add(page)
+
+        help_group = Adw.PreferencesGroup()
+        help_row = Adw.ActionRow(
+            title=i18n.t("service.setup_guide_row_title", service="Qobuz"),
+            subtitle=i18n.t("service.setup_guide_row_sub"),
+        )
+        help_row.set_icon_name("help-browser-symbolic")
+        help_row.set_activatable(True)
+        help_row.add_suffix(Gtk.Image.new_from_icon_name("adw-external-link-symbolic"))
+        help_row.connect("activated", lambda *_: i18n.open_service_guide("qobuz", self))
+        help_group.add(help_row)
+        page.add(help_group)
 
         # Correo y contraseña (la contraseña no se guarda: solo el token que devuelve Qobuz)
         login_group = Adw.PreferencesGroup()

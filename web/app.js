@@ -1,5 +1,5 @@
 /**
- * MyFlac — Official Landing Page Script (v0.3.0)
+ * MyFlac — Official Landing Page Script (v0.4.0)
  * Multi-language engine (ES, EN, CA), theme handling, interactive gallery, tabs, lightbox, and clipboard copy.
  */
 
@@ -8,6 +8,7 @@
 // ==========================================
 const translations = {
   es: {
+    fmt_roon: "(receptor FLAC/PCM hasta 24/192)",
     fmt_flac: "(hasta 24-bit / 384 kHz)",
     fmt_wav: "(PCM sin compresión)",
     fmt_dsd: "(DSF / DFF — nativo en DAC compatibles)",
@@ -20,23 +21,23 @@ const translations = {
     dl_rpm_desc: "Integración completa con el sistema para Fedora 40/41/42+ y distribuciones RPM.",
     dl_deb_desc: "Paquete deb estándar con resolución de dependencias mediante apt.",
     dl_arch_desc: "Paquete binario optimizado con compresión zstandard para pacman.",
-    dl_rpm_btn: "Descargar .rpm (764 KB)",
-    dl_deb_btn: "Descargar .deb (295 KB)",
-    dl_arch_btn: "Descargar .pkg.tar.zst (354 KB)",
+    dl_rpm_btn: "Descargar .rpm (895 KB)",
+    dl_deb_btn: "Descargar .deb (330 KB)",
+    dl_arch_btn: "Descargar .pkg.tar.zst (403 KB)",
     footer_tagline: "— Idea, diseño y dirección de Miguel Ángel Esteban",
     footer_ai_note: "Código generado íntegramente con IA mediante Antigravity (Google DeepMind).",
     footer_kofi: "☕ ¡Dame argo! (Ko-fi)",
-    meta_description: "MyFlac es un reproductor de música audiófilo y gratuito para Linux y GNOME: sonido bit-perfect, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA, DSD nativo, letras sincronizadas y fichas de Wikipedia y Discogs.",
-    btn_install: "Instalar MyFlac v0.3.0",
+    meta_description: "MyFlac es un reproductor de música audiófilo y gratuito para Linux y GNOME: sonido bit-perfect, integración con Roon Server y Roon Bridge, streaming de Qobuz Hi-Res y Spotify, emisión UPnP / DLNA, DSD nativo y letras sincronizadas.",
+    btn_install: "Instalar MyFlac v0.4.0",
     btn_install_sub: "Flatpak · actualizaciones automáticas",
     btn_other_packages: "RPM · DEB · Arch Linux",
     install_hint: "Se abre en GNOME Software o Discover. También desde la terminal:",
     copy_btn: "Copiar",
     dl_flatpak_desc: "Instalación aislada y segura, con actualizaciones automáticas desde GNOME Software o Discover.",
     dl_flatpak_install: "Instalar con actualizaciones automáticas",
-    dl_flatpak_bundle: "o descarga el paquete .flatpak (11.8 MB)",
+    dl_flatpak_bundle: "o descarga el paquete .flatpak (11.9 MB)",
     page_title: "MyFlac — Reproductor de música Hi-Res y Bit-Perfect para Linux",
-    meta_desc: "MyFlac es un reproductor audiófilo nativo para GNOME y Linux con sonido bit-perfect, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA, letras sincronizadas y diseño GTK4 / Libadwaita.",
+    meta_desc: "Reproductor audiófilo nativo GTK4/Libadwaita con sonido bit-perfect, Roon Server y Roon Bridge integrado, streaming de Qobuz Hi-Res y Spotify, emisión UPnP / DLNA, DSD nativo y letras sincronizadas.",
 
     // Header
     nav_signal: "Ruta de Señal",
@@ -45,12 +46,13 @@ const translations = {
     nav_screenshots: "Capturas",
     nav_formats: "Formatos",
     nav_download: "Descargar",
+    nav_faq: "Guía y FAQ",
     nav_kofi: "¡Dame argo!",
 
     // Hero
-    hero_badge: "Versión 0.3.0 • Qobuz Hi-Res, Spotify Integrado y Emisión en Red UPnP / DLNA",
+    hero_badge: "Versión 0.4.0 • Roon Server & Bridge, Qobuz Hi-Res, Spotify y UPnP / DLNA",
     hero_title: "Tu música local y tus plataformas de streaming con máxima fidelidad",
-    hero_subtitle: "Un reproductor audiófilo moderno para Linux y GNOME. Sonido bit-perfect directo a tu DAC, streaming integrado de Qobuz Hi-Res y Spotify, emisión en red UPnP / DLNA a tus receptores y streamers, letras sincronizadas en tiempo real y fichas de Wikipedia y Discogs.",
+    hero_subtitle: "Un reproductor audiófilo moderno para Linux y GNOME. Sonido bit-perfect directo a tu DAC, integración con Roon Server y receptor Roon Bridge sin pérdidas, Qobuz Hi-Res y Spotify integrados, emisión UPnP / DLNA, letras sincronizadas y fichas de Wikipedia y Discogs.",
     telemetry_upnp: "Streamers de Red",
     btn_download: "Descargar para Linux",
     btn_github: "Código en GitHub",
@@ -60,8 +62,8 @@ const translations = {
     signal_eyebrow: "Arquitectura de Audio",
     signal_title: "Ruta de señal transparente e inteligente según cada fuente",
     signal_subtitle: "Cada muestra sin pérdidas viaja intacta hasta tu DAC o tu streamer UPnP / DLNA, y al usar fuentes con compresión como Spotify el motor adapta la salida automáticamente y restaura tu DAC exclusivo al volver.",
-    sig_node1_title: "Colección Local, Qobuz Hi-Res y Spotify",
-    sig_node1_desc: "Archivos locales o en red (SMB / NFS) en FLAC, WAV, AIFF, ALAC y DSD, catálogo oficial de Qobuz Studio Master hasta 24-bit / 192 kHz y exploración nativa de Spotify.",
+    sig_node1_title: "Colección Local, Roon, Qobuz Hi-Res y Spotify",
+    sig_node1_desc: "Archivos locales o en red (SMB / NFS) en FLAC, WAV, AIFF, ALAC y DSD, servidor Roon Core con puente Roon Bridge sin pérdidas, catálogo oficial de Qobuz Studio Master hasta 24/192 y exploración nativa de Spotify.",
     sig_node2_title: "Motor Bit-Perfect y Gestión por Fuente",
     sig_node2_desc: "Negociación limpia con PipeWire / WirePlumber por D-Bus. Sin remuestreo ni dither en fuentes sin pérdidas, y conmutación automática inteligente al alternar con Spotify.",
     sig_node3_title: "DAC por ALSA Exclusivo o UPnP / DLNA",
@@ -72,9 +74,17 @@ const translations = {
     about_title: "Por qué MyFlac",
     about_subtitle: "Diseñado pensando en quien ama escuchar música con calma, apreciar cada instrumento y disfrutar de una experiencia visual a la altura de su equipo.",
 
+    card_tag_roon: "Nuevo · v0.4.0",
     card_tag_new: "Destacado · Qobuz Studio Hi-Res",
-    card_tag_spotify: "Nuevo · v0.3.0",
+    card_tag_spotify: "Spotify Premium",
     card_tag_upnp: "Audio en Red",
+
+    feat_roon_title: "Roon Server y Receptor Bit-Perfect Roon Bridge",
+    feat_roon_desc: "Convierte tu equipo Linux en mando nativo de Roon Core y receptor de audio sin pérdidas Roon Bridge a la vez, sin demonios externos. Autodescubrimiento SOOD en red local, flujo FLAC y PCM hasta 24-bit / 192 kHz directo a tu DAC exclusivo ALSA, búsqueda global unificada (biblioteca local y Qobuz / TIDAL en Roon), playlists y Live Radio.",
+
+    feat_nav_title: "Año Original y Navegación Viva",
+    feat_nav_desc: "Ordena las discografías de cualquier artista en sentido ascendente o descendente por su año real de publicación original (ignorando reediciones), relevancia o título con cabeceras fijas. Pulsa en cualquier artista o álbum para saltar a su ficha en vivo y retoma al abrir exactamente el último servicio, disco y canción.",
+
     feat_qobuz_title: "Streaming Oficial Qobuz Hi-Res",
     feat_qobuz_desc: "Accede al catálogo oficial de Qobuz en calidad FLAC hasta 24-bit / 192 kHz directamente desde MyFlac. Explora por géneros, novedades y lanzamientos destacados, gestiona tus álbumes, pistas y artistas favoritos, e inicia sesión con un clic para reproducir con salida Bit-Perfect.",
 
@@ -88,7 +98,7 @@ const translations = {
     feat_bitperfect_desc: "Acceso directo por hardware a tu DAC mediante ALSA exclusivo, negociado con PipeWire sin que el sistema pierda el dispositivo. Sin remuestreo ni dither, DSD nativo en DAC compatibles y volumen controlado en el propio DAC. El selector te indica en todo momento qué llega realmente.",
 
     feat_lyrics_title: "Letras Sincronizadas estilo Roon",
-    feat_lyrics_desc: "Descarga automática de letras sincronizadas (LRC) para tu música local, Qobuz y Spotify. El verso activo destaca con desplazamiento suave centrado en pantalla y puedes hacer clic en cualquier línea para saltar a ese segundo exacto.",
+    feat_lyrics_desc: "Descarga automática de letras sincronizadas (LRC) para tu música local, Roon, Qobuz y Spotify. El verso activo destaca con desplazamiento suave centrado en pantalla y puedes hacer clic en cualquier línea para saltar a ese segundo exacto.",
 
     feat_backdrop_title: "Diseño Libadwaita y Diez Tonos de Tema",
     feat_backdrop_desc: "Controles de transporte planos integrados nativamente con GNOME y diez tonos pensados para leer sin fatiga: Papel cálido y Obsidiana por defecto, más Pizarra, Grafito, Salvia, Medianoche, Espresso u OLED, con fondo opcional del artista.",
@@ -121,10 +131,43 @@ const translations = {
     dl_title: "Descarga e Instalación",
     dl_subtitle: "Elige el paquete adecuado para tu distribución GNU/Linux.",
     copied_text: "¡Copiado!",
-    copy_text: "Copiar"
+    copy_text: "Copiar",
+
+    // FAQ & Setup Guide
+    faq_eyebrow: "Configuración y Ayuda",
+    faq_title: "Guía de Servicios y Preguntas Frecuentes",
+    faq_subtitle: "Cómo configurar paso a paso Roon, Qobuz Hi-Res, Spotify, tu DAC en modo Bit-Perfect y la emisión en red UPnP / DLNA.",
+    faq_q1: "¿Cómo configuro Roon Server y el receptor Bit-Perfect Roon Bridge en MyFlac?",
+    faq_a1_1: "1. Conecta con tu Roon Core: abre la pestaña Roon en MyFlac y pulsa Configurar Roon. MyFlac detectará automáticamente tu servidor en la red local (SOOD UDP 9003) o puedes escribir su IP y puerto (9330 por defecto).",
+    faq_a1_2: "2. Autoriza la extensión: en la app oficial de Roon entra en Ajustes → Extensiones y pulsa Activar (Enable) junto a «MyFlac Hi-Res Player».",
+    faq_a1_3: "3. Habilita la zona de audio «MyFlac»: en Roon ve a Ajustes → Configuración y activa «Permitir compatibilidad con Squeezebox». Después entra en Ajustes → Audio, busca «MyFlac» en el bloque Squeezebox y pulsa Activar. Desde ese momento MyFlac reproducirá tu biblioteca de Roon, tus cuentas vinculadas de Qobuz o TIDAL y Live Radio en FLAC/PCM hasta 24-bit / 192 kHz directamente por tu DAC Bit-Perfect, con osciloscopio, letras y fichas.",
+    faq_q2: "¿Cómo inicio sesión y reproduzco en Qobuz Hi-Res?",
+    faq_a2_1: "MyFlac incluye soporte directo para Qobuz sin necesidad de configurar claves ni credenciales de desarrollador manualmente. Solo tienes que abrir la pestaña Qobuz y pulsar Iniciar sesión con tu correo/contraseña o mediante la ventana web integrada.",
+    faq_a2_2: "En Flatpak todo viene incluido de serie; si usas paquetes nativos (RPM, DEB o Arch) e inicias sesión mediante cuenta de Google o Apple, instala el paquete opcional webkitgtk-6.0 (gir1.2-webkit-6.0). La reproducción alcanza calidad Studio Master FLAC hasta 24-bit / 192 kHz y funciona tanto con salida exclusiva ALSA como con streamers UPnP / DLNA.",
+    faq_q3: "¿Qué requisitos tiene Spotify integrado y qué ocurre con el modo Bit-Perfect?",
+    faq_a3_1: "Requiere una suscripción activa a Spotify Premium. Abre la pestaña Spotify y pulsa Iniciar sesión: se abrirá tu navegador habitual para autorizar la cuenta de forma segura por OAuth 2.0 PKCE en un clic. En Flatpak viene todo incluido; en paquetes nativos asegúrate de tener instalado yt-dlp.",
+    faq_a3_2: "Mientras usas Spotify (320 kbps), MyFlac suspende automáticamente el modo exclusivo Bit-Perfect y las salidas UPnP / DLNA para enrutar el audio por el mezclador del sistema sin tocar tus preferencias, y restaura tu DAC exclusivo o streamer de red en cuanto vuelves a tu biblioteca local, Roon o Qobuz.",
+    faq_q4: "¿Cómo activo el modo exclusivo Bit-Perfect, el volumen hardware del DAC y el DSD nativo?",
+    faq_a4_1: "Pulsa el icono del altavoz en la barra de reproducción, elige tu DAC USB o PCI (no la salida «Predeterminada del sistema») y activa el interruptor Modo exclusivo Bit-Perfect (o pulsa Ctrl+E). Puedes dejarlo activado por dispositivo.",
+    faq_a4_2: "MyFlac negocia la reserva limpia del DAC con PipeWire / WirePlumber mediante ReserveDevice1: envía las muestras intactas a 0 dB cambiando automáticamente de frecuencia (44.1 a 384 kHz o DSD_U32_BE nativo), maneja el control de volumen interno del propio DAC si dispone de él y devuelve la tarjeta al escritorio tras 10 segundos en pausa.",
+    faq_q5: "¿Cómo envío música a mi streamer o amplificador UPnP / DLNA en red?",
+    faq_a5_1: "Conecta tu ordenador Linux y tu receptor, amplificador o streamer en la misma red local. Al abrir el selector de salida de audio en MyFlac aparecerán automáticamente los dispositivos UPnP / DLNA descubiertos: selecciónalo para enviar pistas locales y streaming de Qobuz sin pérdidas.",
+    faq_a5_2: "Consejo de cortafuegos: en UPnP es el propio streamer quien descarga el flujo de audio desde el servidor HTTP temporal de MyFlac. Si ves que el receptor recibe la pista pero se queda en 0:00, permite las conexiones entrantes desde tu red local en tu firewall (firewalld o ufw).",
+    faq_tag_lib: "Biblioteca",
+    faq_q6: "¿Cómo añado carpetas locales o un NAS (SMB / NFS) y oculto los servicios que no utilizo?",
+    faq_a6_1: "Abre Preferencias (Ctrl+,) → Biblioteca para añadir tantas carpetas locales o recursos compartidos montados por red (SMB / CIFS o NFS) como quieras. Las carátulas, letras y restauración de sesión se leen en segundo plano para que las unidades en red nunca congelen la interfaz.",
+    faq_a6_2: "Si solo usas tu colección local o únicamente algunos servicios, ve a Preferencias → General → Servicios de Streaming y desactiva con un clic las pestañas de Qobuz, Roon o Spotify que no quieras ver en la barra superior.",
+    faq_tag_ui: "Navegación",
+    faq_q7: "¿Cómo funciona la ordenación por año original y los enlaces rápidos al artista o álbum?",
+    faq_a7_1: "En la vista de discografía de cualquier artista dispones de selectores para ordenar en sentido ascendente o descendente por Año (priorizando siempre el año real en que se publicó originalmente el álbum y no el de su reedición o remaster), Relevancia o Título, manteniendo fija la cabecera al desplazarte.",
+    faq_a7_2: "Además, puedes pulsar sobre el nombre del artista o del álbum en la barra inferior, en la cabecera del disco o en el panel derecho para ir directamente a todos sus discos o canciones con resaltado naranja en vivo, y al volver a abrir MyFlac se restaura automáticamente el último servicio, álbum y tema donde lo dejaste.",
+    faq_q8: "¿Qué paquete es recomendable instalar: Flatpak o el paquete nativo de mi distribución?",
+    faq_a8_1: "Recomendamos el paquete Flatpak oficial en cualquier distribución: incluye todas las dependencias listas para usar, tiene permisos configurados para acceder directamente a tu DAC ALSA (/dev/snd) y a tu carpeta de música, y recibe actualizaciones automáticas desde GNOME Software o Discover.",
+    faq_a8_2: "Si prefieres integración directa con el gestor de paquetes del sistema, tienes paquetes nativos ligeros .rpm (Fedora / RHEL / openSUSE), .deb (Debian / Ubuntu) y .pkg.tar.zst (Arch / Manjaro / EndeavourOS) en cada lanzamiento."
   },
 
   en: {
+    fmt_roon: "(FLAC/PCM endpoint up to 24/192)",
     fmt_flac: "(up to 24-bit / 384 kHz)",
     fmt_wav: "(uncompressed PCM)",
     fmt_dsd: "(DSF / DFF — native on capable DACs)",
@@ -137,23 +180,23 @@ const translations = {
     dl_rpm_desc: "Full system integration for Fedora 40/41/42+ and RPM-based distributions.",
     dl_deb_desc: "Standard deb package with dependency resolution through apt.",
     dl_arch_desc: "Optimized binary package with zstandard compression for pacman.",
-    dl_rpm_btn: "Download .rpm (764 KB)",
-    dl_deb_btn: "Download .deb (295 KB)",
-    dl_arch_btn: "Download .pkg.tar.zst (354 KB)",
+    dl_rpm_btn: "Download .rpm (895 KB)",
+    dl_deb_btn: "Download .deb (330 KB)",
+    dl_arch_btn: "Download .pkg.tar.zst (403 KB)",
     footer_tagline: "— Concept, design & direction by Miguel Ángel Esteban",
     footer_ai_note: "Code generated entirely with AI using Antigravity (Google DeepMind).",
     footer_kofi: "☕ Buy Me a Coffee (Ko-fi)",
-    meta_description: "MyFlac is a free audiophile music player for Linux and GNOME: bit-perfect playback, official Qobuz Hi-Res and native Spotify streaming, UPnP / DLNA network streaming, native DSD, synchronized lyrics and Wikipedia & Discogs insights.",
-    btn_install: "Install MyFlac v0.3.0",
+    meta_description: "MyFlac is a free audiophile music player for Linux and GNOME: bit-perfect playback, Roon Server & Roon Bridge integration, official Qobuz Hi-Res and native Spotify streaming, UPnP / DLNA network streaming, native DSD, and synced lyrics.",
+    btn_install: "Install MyFlac v0.4.0",
     btn_install_sub: "Flatpak · automatic updates",
     btn_other_packages: "RPM · DEB · Arch Linux",
     install_hint: "Opens in GNOME Software or Discover. Or from the terminal:",
     copy_btn: "Copy",
     dl_flatpak_desc: "Sandboxed and secure, with automatic updates from GNOME Software or Discover.",
     dl_flatpak_install: "Install with automatic updates",
-    dl_flatpak_bundle: "or download the .flatpak package (11.8 MB)",
+    dl_flatpak_bundle: "or download the .flatpak package (11.9 MB)",
     page_title: "MyFlac — Bit-Perfect Hi-Res Music Player for Linux",
-    meta_desc: "MyFlac is a native audiophile music player for GNOME and Linux featuring bit-perfect output, official Qobuz Hi-Res and Spotify streaming, UPnP / DLNA network streaming, synchronized lyrics, and GTK4 / Libadwaita design.",
+    meta_desc: "Native GTK4/Libadwaita audiophile music player featuring bit-perfect output, integrated Roon Server & Roon Bridge, official Qobuz Hi-Res and Spotify streaming, UPnP / DLNA casting, native DSD, and synced lyrics.",
 
     // Header
     nav_signal: "Signal Path",
@@ -162,12 +205,13 @@ const translations = {
     nav_screenshots: "Screenshots",
     nav_formats: "Formats",
     nav_download: "Download",
+    nav_faq: "Setup & FAQ",
     nav_kofi: "Buy Me a Coffee",
 
     // Hero
-    hero_badge: "Version 0.3.0 • Qobuz Hi-Res, Integrated Spotify & UPnP / DLNA Network Streaming",
+    hero_badge: "Version 0.4.0 • Roon Server & Bridge, Qobuz Hi-Res, Spotify & UPnP / DLNA",
     hero_title: "Your local music and streaming platforms in pristine fidelity",
-    hero_subtitle: "A modern audiophile player for Linux and GNOME. Bit-perfect sound direct to your DAC, integrated Qobuz Hi-Res and Spotify streaming, UPnP / DLNA network streaming to your receivers and network streamers, synchronized lyrics, and Wikipedia & Discogs insights.",
+    hero_subtitle: "A modern audiophile player for Linux and GNOME. Bit-perfect sound direct to your DAC, integrated Roon Server control and lossless Roon Bridge receiver, Qobuz Hi-Res and Spotify streaming, UPnP / DLNA casting, synchronized lyrics, and Wikipedia & Discogs insights.",
     telemetry_upnp: "Network Streamers",
     btn_download: "Download for Linux",
     btn_github: "View on GitHub",
@@ -177,8 +221,8 @@ const translations = {
     signal_eyebrow: "Audio Architecture",
     signal_title: "Transparent, source-aware signal path end to end",
     signal_subtitle: "Every lossless sample travels untouched to your DAC or UPnP / DLNA streamer, while lossy sources like Spotify automatically adapt output routing and seamlessly restore your exclusive DAC afterward.",
-    sig_node1_title: "Local Library, Qobuz Hi-Res & Spotify",
-    sig_node1_desc: "Local or network (SMB / NFS) files in FLAC, WAV, AIFF, ALAC and DSD, official Qobuz Studio Master catalogue up to 24-bit / 192 kHz, and native Spotify browsing.",
+    sig_node1_title: "Local Library, Roon, Qobuz Hi-Res & Spotify",
+    sig_node1_desc: "Local or network (SMB / NFS) files in FLAC, WAV, AIFF, ALAC and DSD, Roon Core server with lossless Roon Bridge endpoint, official Qobuz Studio Master up to 24/192, and native Spotify browsing.",
     sig_node2_title: "Bit-Perfect Engine & Source-Aware Routing",
     sig_node2_desc: "Clean D-Bus negotiation with PipeWire / WirePlumber. Zero resampling or dither on lossless sources, with automatic context switching when using Spotify.",
     sig_node3_title: "Exclusive ALSA DAC or UPnP / DLNA",
@@ -189,9 +233,17 @@ const translations = {
     about_title: "Why MyFlac",
     about_subtitle: "Created for those who love mindful listening, savoring every instrument, and enjoying a visual experience that honors their audio gear.",
 
+    card_tag_roon: "New · v0.4.0",
     card_tag_new: "Featured · Qobuz Studio Hi-Res",
-    card_tag_spotify: "New · v0.3.0",
+    card_tag_spotify: "Spotify Premium",
     card_tag_upnp: "Network Audio",
+
+    feat_roon_title: "Roon Server & Bit-Perfect Roon Bridge Endpoint",
+    feat_roon_desc: "Turn your Linux desktop into both a native Roon Core controller and a lossless Roon Bridge audio endpoint with zero external daemons. Automatic SOOD LAN discovery, up to 24-bit / 192 kHz FLAC & PCM straight to your exclusive ALSA DAC, unified global search (local library plus linked Qobuz / TIDAL), playlists, and Live Radio.",
+
+    feat_nav_title: "Original Release Year & Live Navigation",
+    feat_nav_desc: "Sort any artist discography ascending or descending by true original release year (ignoring remaster dates), relevance, or title with sticky headers. Click any artist or album name to jump straight to its live view, and reopen MyFlac right on the last active service, album, and track.",
+
     feat_qobuz_title: "Official Qobuz Hi-Res Streaming",
     feat_qobuz_desc: "Browse and stream millions of studio master FLAC albums up to 24-bit / 192 kHz directly inside MyFlac. Genre filters, editorial releases, and personal favorites with seamless one-click web login.",
 
@@ -205,7 +257,7 @@ const translations = {
     feat_bitperfect_desc: "Direct hardware output to your DAC via exclusive ALSA, negotiated with PipeWire so the system never loses the device. No resampling or dither, native DSD on capable DACs and volume handled by the DAC itself. The output selector always shows what really reaches it.",
 
     feat_lyrics_title: "Roon-Style Synced Lyrics",
-    feat_lyrics_desc: "Automatic real-time lyrics (LRC) across your local library, Qobuz, and Spotify. Active lines scroll smoothly centered on screen, past lyrics dim gently, and clicking any line jumps immediately to that exact second.",
+    feat_lyrics_desc: "Automatic real-time lyrics (LRC) across your local library, Roon, Qobuz, and Spotify. Active lines scroll smoothly centered on screen, past lyrics dim gently, and clicking any line jumps immediately to that exact second.",
 
     feat_backdrop_title: "Libadwaita Design & Ten Theme Tones",
     feat_backdrop_desc: "Clean flat playback controls integrated natively with GNOME and ten easy-on-the-eyes tones: Warm Paper and Obsidian by default, plus Slate, Graphite, Sage, Midnight, Espresso or OLED, with optional artist backdrop blur.",
@@ -238,10 +290,43 @@ const translations = {
     dl_title: "Download & Installation",
     dl_subtitle: "Choose the package tailored to your GNU/Linux distribution.",
     copied_text: "Copied!",
-    copy_text: "Copy"
+    copy_text: "Copy",
+
+    // FAQ & Setup Guide
+    faq_eyebrow: "Setup & Help",
+    faq_title: "Service Configuration Guide & FAQ",
+    faq_subtitle: "Step-by-step instructions to set up Roon, Qobuz Hi-Res, Spotify, Bit-Perfect DAC output, and UPnP / DLNA network streaming.",
+    faq_q1: "How do I configure Roon Server and the Bit-Perfect Roon Bridge endpoint in MyFlac?",
+    faq_a1_1: "1. Connect to your Roon Core: open the Roon tab in MyFlac and click Configure Roon. MyFlac automatically discovers your server on the LAN (SOOD UDP 9003), or you can enter its IP and port (default 9330).",
+    faq_a1_2: "2. Authorize the extension: in the official Roon app, open Settings → Extensions and click Enable next to «MyFlac Hi-Res Player».",
+    faq_a1_3: "3. Enable the «MyFlac» audio zone: in Roon go to Settings → Setup and turn on «Enable Squeezebox Support». Then open Settings → Audio, find «MyFlac» under Squeezebox, and click Enable. MyFlac will now stream your Roon library, linked Qobuz or TIDAL accounts, and Live Radio in lossless FLAC/PCM up to 24-bit / 192 kHz straight to your Bit-Perfect DAC with oscilloscope, lyrics, and encyclopedia cards.",
+    faq_q2: "How do I sign in and stream Qobuz Hi-Res?",
+    faq_a2_1: "MyFlac includes built-in Qobuz support with zero developer keys to configure manually. Open the Qobuz tab and click Sign in using your email/password or the embedded web login window.",
+    faq_a2_2: "Everything is bundled out of the box in Flatpak; on native packages (RPM, DEB, Arch), install webkitgtk-6.0 (gir1.2-webkit-6.0) if you sign in via Google or Apple SSO. Playback streams Studio Master FLAC up to 24-bit / 192 kHz to both exclusive ALSA DACs and UPnP / DLNA streamers.",
+    faq_q3: "What are the requirements for integrated Spotify and how does it interact with Bit-Perfect?",
+    faq_a3_1: "An active Spotify Premium subscription is required. Open the Spotify tab and click Sign in to authorize your account in one click via OAuth 2.0 PKCE in your browser. Flatpak bundles everything; on native packages make sure yt-dlp is installed.",
+    faq_a3_2: "While playing Spotify (320 kbps), MyFlac automatically suspends Bit-Perfect exclusive mode and UPnP / DLNA outputs so audio routes cleanly through the system mixer without altering your saved settings, then restores your exclusive DAC or network streamer as soon as you return to your local library, Roon, or Qobuz.",
+    faq_q4: "How do I enable Bit-Perfect exclusive mode, hardware DAC volume, and native DSD?",
+    faq_a4_1: "Click the speaker icon on the transport bar, select your USB or PCI DAC (not «System Default»), and enable Bit-Perfect Exclusive Mode (or press Ctrl+E). The preference is remembered per DAC.",
+    faq_a4_2: "MyFlac negotiates clean device handoff with PipeWire / WirePlumber via ReserveDevice1: samples travel untouched at 0 dB with automatic sample-rate switching (44.1 to 384 kHz or native DSD_U32_BE), hardware mixer attenuation inside the DAC when supported, and automatic release back to the desktop after 10 seconds paused.",
+    faq_q5: "How do I stream to a UPnP / DLNA network receiver or amplifier?",
+    faq_a5_1: "Ensure your Linux PC and network streamer or amplifier are on the same LAN. Discovered UPnP / DLNA renderers appear automatically in MyFlac's audio output selector—pick yours to cast local files and lossless Qobuz streams.",
+    faq_a5_2: "Firewall tip: UPnP renderers pull the audio stream back from MyFlac's temporary HTTP server. If the track title appears on your streamer's screen but playback stays at 0:00, allow incoming LAN connections in your firewall (firewalld or ufw).",
+    faq_tag_lib: "Library",
+    faq_q6: "How do I add local folders or a NAS (SMB / NFS) and hide unused streaming tabs?",
+    faq_a6_1: "Open Preferences (Ctrl+,) → Library to add as many local folders or mounted network shares (SMB / CIFS or NFS) as you like. Cover art, lyrics, and session restore run asynchronously so network drives never freeze the interface.",
+    faq_a6_2: "If you only use your local collection or specific platforms, go to Preferences → General → Streaming Services and toggle off Qobuz, Roon, or Spotify in one click.",
+    faq_tag_ui: "Navigation",
+    faq_q7: "How do original-year sorting, live artist/album links, and session restore work?",
+    faq_a7_1: "Inside any artist's discography view you can sort ascending or descending by Year (always prioritizing the album's true original release year rather than remaster or reissue dates), Relevance, or Title while keeping the artist header pinned at the top.",
+    faq_a7_2: "You can also click any artist or album name in the bottom player bar, album header, or right-hand inspector panel to jump straight to all their albums or tracks with live orange playing indicators—and reopening MyFlac automatically restores the exact service, album, and track where you left off.",
+    faq_q8: "Should I install the Flatpak or my distribution's native package?",
+    faq_a8_1: "We recommend the official Flatpak on any distribution: it bundles every dependency out of the box, comes pre-configured for direct ALSA DAC access (/dev/snd) and your Music folder, and receives automatic updates via GNOME Software or Discover.",
+    faq_a8_2: "If you prefer native package manager integration, lightweight .rpm (Fedora / RHEL / openSUSE), .deb (Debian / Ubuntu), and .pkg.tar.zst (Arch / Manjaro / EndeavourOS) packages are published with every release."
   },
 
   ca: {
+    fmt_roon: "(receptor FLAC/PCM fins a 24/192)",
     fmt_flac: "(fins a 24-bit / 384 kHz)",
     fmt_wav: "(PCM sense compressió)",
     fmt_dsd: "(DSF / DFF — natiu en DAC compatibles)",
@@ -254,23 +339,23 @@ const translations = {
     dl_rpm_desc: "Integració completa amb el sistema per a Fedora 40/41/42+ i distribucions RPM.",
     dl_deb_desc: "Paquet deb estàndard amb resolució de dependències mitjançant apt.",
     dl_arch_desc: "Paquet binari optimitzat amb compressió zstandard per a pacman.",
-    dl_rpm_btn: "Descarregar .rpm (764 KB)",
-    dl_deb_btn: "Descarregar .deb (295 KB)",
-    dl_arch_btn: "Descarregar .pkg.tar.zst (354 KB)",
+    dl_rpm_btn: "Descarregar .rpm (895 KB)",
+    dl_deb_btn: "Descarregar .deb (330 KB)",
+    dl_arch_btn: "Descarregar .pkg.tar.zst (403 KB)",
     footer_tagline: "— Idea, disseny i direcció de Miguel Ángel Esteban",
     footer_ai_note: "Codi generat íntegrament amb IA mitjançant Antigravity (Google DeepMind).",
     footer_kofi: "☕ Dona'm argo! (Ko-fi)",
-    meta_description: "MyFlac és un reproductor de música audiòfil i gratuït per a Linux i GNOME: so bit-perfect, streaming integrat de Qobuz Hi-Res i Spotify, emissió en xarxa UPnP / DLNA, DSD natiu, lletres sincronitzades i fitxes de Wikipedia i Discogs.",
-    btn_install: "Instal·lar MyFlac v0.3.0",
+    meta_description: "MyFlac és un reproductor de música audiòfil i gratuït per a Linux i GNOME: so bit-perfect, integració amb Roon Server i Roon Bridge, streaming de Qobuz Hi-Res i Spotify, emissió UPnP / DLNA, DSD natiu i lletres sincronitzades.",
+    btn_install: "Instal·lar MyFlac v0.4.0",
     btn_install_sub: "Flatpak · actualitzacions automàtiques",
     btn_other_packages: "RPM · DEB · Arch Linux",
     install_hint: "S'obre a GNOME Programari o Discover. També des del terminal:",
     copy_btn: "Copiar",
     dl_flatpak_desc: "Instal·lació aïllada i segura, amb actualitzacions automàtiques des de GNOME Programari o Discover.",
     dl_flatpak_install: "Instal·lar amb actualitzacions automàtiques",
-    dl_flatpak_bundle: "o descarrega el paquet .flatpak (11.8 MB)",
+    dl_flatpak_bundle: "o descarrega el paquet .flatpak (11.9 MB)",
     page_title: "MyFlac — Reproductor de música Hi-Res i Bit-Perfect per a Linux",
-    meta_desc: "MyFlac és un reproductor audiòfil natiu per a GNOME i Linux amb so bit-perfect, streaming integrat de Qobuz Hi-Res i Spotify, emissió en xarxa UPnP / DLNA, lletres sincronitzades i disseny GTK4 / Libadwaita.",
+    meta_desc: "Reproductor audiòfil natiu GTK4/Libadwaita amb so bit-perfect, Roon Server i Roon Bridge integrat, streaming de Qobuz Hi-Res i Spotify, emissió UPnP / DLNA, DSD natiu i lletres sincronitzades.",
 
     // Header
     nav_signal: "Ruta de Senyal",
@@ -279,12 +364,13 @@ const translations = {
     nav_screenshots: "Captures",
     nav_formats: "Formats",
     nav_download: "Descarregar",
+    nav_faq: "Guia i FAQ",
     nav_kofi: "Dona'm argo!",
 
     // Hero
-    hero_badge: "Versió 0.3.0 • Qobuz Hi-Res, Spotify Integrat i Emissió en Xarxa UPnP / DLNA",
+    hero_badge: "Versió 0.4.0 • Roon Server & Bridge, Qobuz Hi-Res, Spotify i UPnP / DLNA",
     hero_title: "La teva música local i les teves plataformes de streaming amb la màxima fidelitat",
-    hero_subtitle: "Un reproductor audiòfil modern per a Linux i GNOME. So bit-perfect directe al teu DAC, streaming integrat de Qobuz Hi-Res i Spotify, emissió en xarxa UPnP / DLNA als teus receptors i streamers de xarxa, lletres sincronitzades en temps real i fitxes de Wikipedia i Discogs.",
+    hero_subtitle: "Un reproductor audiòfil modern per a Linux i GNOME. So bit-perfect directe al teu DAC, integració amb Roon Server i receptor Roon Bridge sense pèrdues, Qobuz Hi-Res i Spotify integrats, emissió UPnP / DLNA, lletres sincronitzades i fitxes de Wikipedia i Discogs.",
     telemetry_upnp: "Streamers de Xarxa",
     btn_download: "Descarregar per a Linux",
     btn_github: "Codi a GitHub",
@@ -294,8 +380,8 @@ const translations = {
     signal_eyebrow: "Arquitectura d'Àudio",
     signal_title: "Ruta de senyal transparent i intel·ligent segons cada font",
     signal_subtitle: "Cada mostra sense pèrdues viatja intacta fins al teu DAC o streamer UPnP / DLNA, i en usar fonts amb compressió com Spotify el motor adapta la sortida automàticament i restaura el teu DAC exclusiu en tornar.",
-    sig_node1_title: "Col·lecció Local, Qobuz Hi-Res i Spotify",
-    sig_node1_desc: "Fitxers locals o en xarxa (SMB / NFS) en FLAC, WAV, AIFF, ALAC i DSD, catàleg oficial de Qobuz Studio Master fins a 24-bit / 192 kHz i exploració nativa de Spotify.",
+    sig_node1_title: "Col·lecció Local, Roon, Qobuz Hi-Res i Spotify",
+    sig_node1_desc: "Fitxers locals o en xarxa (SMB / NFS) en FLAC, WAV, AIFF, ALAC i DSD, servidor Roon Core amb pont Roon Bridge sense pèrdues, catàleg oficial de Qobuz Studio Master fins a 24/192 i exploració nativa de Spotify.",
     sig_node2_title: "Motor Bit-Perfect i Gestió per Font",
     sig_node2_desc: "Negociació neta amb PipeWire / WirePlumber per D-Bus. Sense remostreig ni dither en fonts sense pèrdues, i commutació automàtica intel·ligent en alternar amb Spotify.",
     sig_node3_title: "DAC per ALSA Exclusiu o UPnP / DLNA",
@@ -306,9 +392,17 @@ const translations = {
     about_title: "Per què MyFlac",
     about_subtitle: "Dissenyat pensant en qui estima escoltar música amb calma, apreciar cada instrument i gaudir d'una experiència visual a l'alçada del seu equip.",
 
+    card_tag_roon: "Nou · v0.4.0",
     card_tag_new: "Destacat · Qobuz Studio Hi-Res",
-    card_tag_spotify: "Nou · v0.3.0",
+    card_tag_spotify: "Spotify Premium",
     card_tag_upnp: "Àudio en Xarxa",
+
+    feat_roon_title: "Roon Server i Receptor Bit-Perfect Roon Bridge",
+    feat_roon_desc: "Converteix el teu equip Linux en comandament natiu de Roon Core i receptor d'àudio sense pèrdues Roon Bridge alhora, sense dimonis externs. Autodescobriment SOOD en xarxa local, flux FLAC i PCM fins a 24-bit / 192 kHz directe al teu DAC exclusiu ALSA, cerca global unificada (biblioteca local i Qobuz / TIDAL a Roon), playlists i Live Radio.",
+
+    feat_nav_title: "Any Original i Navegació Viva",
+    feat_nav_desc: "Ordena les discografies de qualsevol artista en sentit ascendent o descendent pel seu any real de publicació original (ignorant reedicions), rellevància o títol amb capçaleres fixes. Fes clic en qualsevol artista o àlbum per saltar a la seva fitxa en viu i reprèn en obrir exactament l'últim servei, disc i cançó.",
+
     feat_qobuz_title: "Streaming Oficial Qobuz Hi-Res",
     feat_qobuz_desc: "Accedeix al catàleg oficial de Qobuz en qualitat FLAC fins a 24-bit / 192 kHz directament des de MyFlac. Explora per gèneres, novetats i llançaments destacats, gestiona els teus àlbums preferits i reprodueix amb sortida Bit-Perfect en un sol clic.",
 
@@ -322,7 +416,7 @@ const translations = {
     feat_bitperfect_desc: "Accés directe per maquinari al teu DAC mitjançant ALSA exclusiu, negociat amb PipeWire sense que el sistema perdi el dispositiu. Sense remostreig ni dither, DSD natiu als DAC compatibles i volum controlat al mateix DAC. El selector et diu en tot moment què hi arriba realment.",
 
     feat_lyrics_title: "Lletres Sincronitzades estil Roon",
-    feat_lyrics_desc: "Descàrrega automàtica de lletres sincronitzades (LRC) per a la teva música local, Qobuz i Spotify. El text avança vers a vers centrat en pantalla, s'atenua en passar i pots fer clic en qualsevol línia per saltar a aquell segon exacte.",
+    feat_lyrics_desc: "Descàrrega automàtica de lletres sincronitzades (LRC) per a la teva música local, Roon, Qobuz i Spotify. El text avança vers a vers centrat en pantalla, s'atenua en passar i pots fer clic en qualsevol línia per saltar a aquell segon exacte.",
 
     feat_backdrop_title: "Disseny Libadwaita i Deu Tons de Tema",
     feat_backdrop_desc: "Controls de transport plans integrats nativament amb GNOME i deu tons pensats per llegir sense fatiga: Paper càlid i Obsidiana per defecte, més Pissarra, Grafit, Sàlvia, Mitjanit, Espresso o OLED, amb fons opcional de l'artista.",
@@ -355,7 +449,39 @@ const translations = {
     dl_title: "Descàrrega i Instal·lació",
     dl_subtitle: "Tria el paquet adequat per a la teva distribució GNU/Linux.",
     copied_text: "Copiat!",
-    copy_text: "Copiar"
+    copy_text: "Copiar",
+
+    // FAQ & Setup Guide
+    faq_eyebrow: "Configuració i Ajuda",
+    faq_title: "Guia de Serveis i Preguntes Freqüents",
+    faq_subtitle: "Com configurar pas a pas Roon, Qobuz Hi-Res, Spotify, el teu DAC en mode Bit-Perfect i l'emissió en xarxa UPnP / DLNA.",
+    faq_q1: "Com configuro Roon Server i el receptor Bit-Perfect Roon Bridge a MyFlac?",
+    faq_a1_1: "1. Connecta amb el teu Roon Core: obre la pestanya Roon a MyFlac i prem Configurar Roon. MyFlac detectarà automàticament el servidor a la xarxa local (SOOD UDP 9003) o pots escriure la seva IP i port (9330 per defecte).",
+    faq_a1_2: "2. Autoritza l'extensió: a l'app oficial de Roon entra a Ajustaments → Extensions i prem Activar (Enable) al costat de «MyFlac Hi-Res Player».",
+    faq_a1_3: "3. Habilita la zona d'àudio «MyFlac»: a Roon ves a Ajustaments → Configuració i activa «Permetre compatibilitat amb Squeezebox». Després entra a Ajustaments → Àudio, cerca «MyFlac» al bloc Squeezebox i prem Activar. Des d'aquell moment MyFlac reproduirà la teva biblioteca de Roon, els comptes vinculats de Qobuz o TIDAL i Live Radio en FLAC/PCM fins a 24-bit / 192 kHz directament pel teu DAC Bit-Perfect, amb oscil·loscopi, lletres i fitxes.",
+    faq_q2: "Com inicio sessió i reprodueixo a Qobuz Hi-Res?",
+    faq_a2_1: "MyFlac inclou suport directe per a Qobuz sense necessitat de configurar claus ni credencials de desenvolupador manualment. Només cal obrir la pestanya Qobuz i prémer Inicia sessió amb el teu correu/contrasenya o mitjançant la finestra web integrada.",
+    faq_a2_2: "A Flatpak tot ve inclòs de sèrie; si fas servir paquets natius (RPM, DEB o Arch) i inicies sessió amb compte de Google o Apple, instal·la el paquet opcional webkitgtk-6.0 (gir1.2-webkit-6.0). La reproducció arriba a qualitat Studio Master FLAC fins a 24-bit / 192 kHz tant per sortida exclusiva ALSA com per streamers UPnP / DLNA.",
+    faq_q3: "Quins requisits té Spotify integrat i què passa amb el mode Bit-Perfect?",
+    faq_a3_1: "Requereix una subscripció activa a Spotify Premium. Obre la pestanya Spotify i prem Inicia sessió: s'obrirà el teu navegador habitual per autoritzar el compte de forma segura per OAuth 2.0 PKCE en un clic. A Flatpak ve tot inclòs; en paquets natius assegura't de tenir instal·lat yt-dlp.",
+    faq_a3_2: "Mentre uses Spotify (320 kbps), MyFlac suspèn automàticament el mode exclusiu Bit-Perfect i les sortides UPnP / DLNA per encaminar l'àudio pel mesclador del sistema sense tocar les teves preferències, i restaura el teu DAC exclusiu o streamer de xarxa tan bon punt tornes a la biblioteca local, Roon o Qobuz.",
+    faq_q4: "Com activo el mode exclusiu Bit-Perfect, el volum maquinari del DAC i el DSD natiu?",
+    faq_a4_1: "Prem la icona de l'altaveu a la barra de reproducció, tria el teu DAC USB o PCI (no pas la sortida «Predeterminada del sistema») i activa l'interruptor Mode exclusiu Bit-Perfect (o prem Ctrl+E). Pots deixar-lo activat per dispositiu.",
+    faq_a4_2: "MyFlac negocia la reserva neta del DAC amb PipeWire / WirePlumber mitjançant ReserveDevice1: envia les mostres intactes a 0 dB canviant automàticament de freqüència (44.1 a 384 kHz o DSD_U32_BE natiu), controla el volum intern del propi DAC si en disposa i retorna la targeta a l'escriptori després de 10 segons en pausa.",
+    faq_q5: "Com envio música al meu streamer o amplificador UPnP / DLNA en xarxa?",
+    faq_a5_1: "Connecta l'ordinador Linux i el receptor, amplificador o streamer a la mateixa xarxa local. En obrir el selector de sortida d'àudio a MyFlac apareixeran automàticament els dispositius UPnP / DLNA descoberts: selecciona'l per enviar pistes locals i streaming de Qobuz sense pèrdues.",
+    faq_a5_2: "Consell de tallafoc: a UPnP és el propi streamer qui descarrega el flux d'àudio des del servidor HTTP temporal de MyFlac. Si veus que el receptor rep la pista però es queda a 0:00, permet les connexions entrants des de la teva xarxa local al teu tallafoc (firewalld o ufw).",
+    faq_tag_lib: "Biblioteca",
+    faq_q6: "Com afegeixo carpetes locals o un NAS (SMB / NFS) i oculto els serveis que no faig servir?",
+    faq_a6_1: "Obre Preferències (Ctrl+,) → Biblioteca per afegir tantes carpetes locals o recursos compartits muntats per xarxa (SMB / CIFS o NFS) com vulguis. Les caràtules, lletres i restauració de sessió es llegeixen en segon pla perquè les unitats en xarxa mai congelin la interfície.",
+    faq_a6_2: "Si només uses la col·lecció local o únicament alguns serveis, ves a Preferències → General → Serveis de Streaming i desactiva amb un clic les pestanyes de Qobuz, Roon o Spotify que no vulguis veure a la barra superior.",
+    faq_tag_ui: "Navegació",
+    faq_q7: "Com funciona l'ordenació per any original i els enllaços ràpids a l'artista o àlbum?",
+    faq_a7_1: "A la vista de discografia de qualsevol artista disposes de selectors per ordenar en sentit ascendent o descendent per Any (prioritzant sempre l'any real en què es va publicar originalment l'àlbum i no el de la seva reedició o remaster), Rellevància o Títol, mantenint fixa la capçalera en desplaçar-te.",
+    faq_a7_2: "A més, pots prémer sobre el nom de l'artista o de l'àlbum a la barra inferior, a la capçalera del disc o al panell dret per anar directament a tots els seus discos o cançons amb ressaltat taronja en viu, i en tornar a obrir MyFlac es restaura automàticament l'últim servei, àlbum i tema on ho vas deixar.",
+    faq_q8: "Quin paquet és recomanable instal·lar: Flatpak o el paquet natiu de la meva distribució?",
+    faq_a8_1: "Recomanem el paquet Flatpak oficial a qualsevol distribució: inclou totes les dependències llestes per usar, té permisos configurats per accedir directament al teu DAC ALSA (/dev/snd) i a la carpeta de música, i rep actualitzacions automàtiques des de GNOME Programari o Discover.",
+    faq_a8_2: "Si prefereixes integració directa amb el gestor de paquets del sistema, tens paquets natius lleugers .rpm (Fedora / RHEL / openSUSE), .deb (Debian / Ubuntu) i .pkg.tar.zst (Arch / Manjaro / EndeavourOS) a cada llançament."
   },
 };
 
@@ -738,6 +864,24 @@ function initMobileMenu() {
 }
 
 // ==========================================
+// 7b. FAQ Deep-Link Auto-Open (from MyFlac App)
+// ==========================================
+function openHashFaqItem() {
+  const hash = window.location.hash;
+  if (!hash || !hash.startsWith("#faq-")) return;
+  const target = document.getElementById(hash.slice(1));
+  if (target && target.tagName === "DETAILS") {
+    document.querySelectorAll(".faq-item[open]").forEach((el) => {
+      if (el !== target) el.open = false;
+    });
+    target.open = true;
+    setTimeout(() => {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 80);
+  }
+}
+
+// ==========================================
 // 8. DOM Content Loaded
 // ==========================================
 document.addEventListener("DOMContentLoaded", () => {
@@ -765,4 +909,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initLightbox();
   initCopyButtons();
   initMobileMenu();
+  openHashFaqItem();
+  window.addEventListener("hashchange", openHashFaqItem);
 });

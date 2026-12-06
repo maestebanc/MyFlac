@@ -30,10 +30,11 @@ class SpotifyView(QobuzView):
 
     SERVICE = "spotify"
     BADGE = "Spotify"
+    SUPPORTS_GENRES = False
+    SUPPORTS_FAVORITE_WRITE = False
     CATEGORIES = (
         ("new-releases", "spotify.cat.new_releases"),
         ("featured", "spotify.cat.featured"),
-        ("playlists", "spotify.cat.my_playlists"),
     )
 
     def _make_client(self):
@@ -44,12 +45,7 @@ class SpotifyView(QobuzView):
         return "320 kbps"
 
     def set_playing_track(self, track, is_playing: bool, is_paused: bool):
-        sid = getattr(track, "stream_id", "") if track else ""
-        prefix = f"{self.SERVICE}:"
-        self._playing_id = sid[len(prefix):] if sid.startswith(prefix) else None
-        self._playing_active = is_playing or is_paused
-        self._playing_paused = is_paused
-        self._refresh_marks()
+        super().set_playing_track(track, is_playing, is_paused)
 
     def _open_login_dialog(self, _btn):
         dlg = (
@@ -75,13 +71,25 @@ class SpotifyLoginDialog(Adw.PreferencesWindow):
         self.client = get_spotify_client()
         self.on_auth_changed = on_auth_changed
         self.set_title(i18n.t("spotify.dialog.title"))
-        self.set_default_size(540, 520)
+        self.set_default_size(540, 560)
         self.set_modal(True)
         if parent:
             self.set_transient_for(parent)
 
         page = Adw.PreferencesPage()
         self.add(page)
+
+        help_group = Adw.PreferencesGroup()
+        help_row = Adw.ActionRow(
+            title=i18n.t("service.setup_guide_row_title", service="Spotify"),
+            subtitle=i18n.t("service.setup_guide_row_sub"),
+        )
+        help_row.set_icon_name("help-browser-symbolic")
+        help_row.set_activatable(True)
+        help_row.add_suffix(Gtk.Image.new_from_icon_name("adw-external-link-symbolic"))
+        help_row.connect("activated", lambda *_: i18n.open_service_guide("spotify", self))
+        help_group.add(help_row)
+        page.add(help_group)
 
         # 1. Grupo principal: Conexión OAuth con navegador
         login_group = Adw.PreferencesGroup()
@@ -221,7 +229,7 @@ class SpotifyAccountDialog(Adw.PreferencesWindow):
         self.client = get_spotify_client()
         self.on_auth_changed = on_auth_changed
         self.set_title(i18n.t("spotify.dialog.account_title"))
-        self.set_default_size(440, 260)
+        self.set_default_size(460, 340)
         self.set_modal(True)
         if parent:
             self.set_transient_for(parent)
@@ -242,6 +250,16 @@ class SpotifyAccountDialog(Adw.PreferencesWindow):
         sub_row.set_title(i18n.t("qobuz.dialog.subscription_type"))
         sub_row.set_subtitle(self.client.subscription_label or "Spotify Premium")
         group.add(sub_row)
+
+        guide_row = Adw.ActionRow(
+            title=i18n.t("service.setup_guide_row_title", service="Spotify"),
+            subtitle=i18n.t("service.setup_guide_row_sub"),
+        )
+        guide_row.set_icon_name("help-browser-symbolic")
+        guide_row.set_activatable(True)
+        guide_row.add_suffix(Gtk.Image.new_from_icon_name("adw-external-link-symbolic"))
+        guide_row.connect("activated", lambda *_: i18n.open_service_guide("spotify", self))
+        group.add(guide_row)
 
         btn_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         btn_box.set_margin_top(16)

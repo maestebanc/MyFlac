@@ -78,6 +78,8 @@ class PlayerBar(Gtk.Box):
         self.is_network_allowed_cb: Callable[[], bool] | None = None
         self.on_exclusive_toggled: Callable[[bool], None] | None = None
         self.on_cover_clicked: Callable[[], None] | None = None
+        self.on_artist_clicked: Callable[[], None] | None = None
+        self.on_album_clicked: Callable[[], None] | None = None
 
         self._queue: list[AudioTrack] = []
 
@@ -88,10 +90,10 @@ class PlayerBar(Gtk.Box):
 
     def _build_ui(self):
         # ==========================================
-        # 1. IZQUIERDA: Mini carátula adaptativa + Título / Artista
+        # 1. IZQUIERDA: Mini carátula adaptativa + Título / Artista / Álbum
         # ==========================================
         left_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        left_box.set_size_request(300, -1)
+        left_box.set_size_request(320, -1)
         left_box.set_hexpand(False)
         left_box.set_vexpand(True)
         left_box.set_valign(Gtk.Align.FILL)
@@ -156,29 +158,50 @@ class PlayerBar(Gtk.Box):
         self.aspect_frame.set_child(self.cover_frame)
         left_box.append(self.aspect_frame)
 
-        # Textos de pista
-        track_info_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        # Textos de pista (Título + badge | Artista clicable | Álbum clicable)
+        track_info_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
         track_info_box.set_valign(Gtk.Align.CENTER)
 
+        title_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         self.title_label = Gtk.Label(label=i18n.t("inspector.no_playback"), xalign=0.0)
         self.title_label.set_ellipsize(Pango.EllipsizeMode.END)
         self.title_label.add_css_class("heading")
         self.title_label.set_max_width_chars(24)
 
-        sub_info_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        self.hires_badge_label = Gtk.Label(label="")
+        self.hires_badge_label.set_visible(False)
+        self.hires_badge_label.set_valign(Gtk.Align.CENTER)
+
+        title_row.append(self.title_label)
+        title_row.append(self.hires_badge_label)
+
         self.artist_label = Gtk.Label(label="", xalign=0.0)
         self.artist_label.set_ellipsize(Pango.EllipsizeMode.END)
         self.artist_label.add_css_class("dim-label")
-        self.artist_label.set_max_width_chars(20)
+        self.artist_label.add_css_class("player-link")
+        self.artist_label.set_max_width_chars(28)
+        self.artist_label.set_halign(Gtk.Align.START)
+        self.artist_label.set_cursor_from_name("pointer")
+        artist_click = Gtk.GestureClick()
+        artist_click.connect("released", lambda *_: self.on_artist_clicked and self.on_artist_clicked())
+        self.artist_label.add_controller(artist_click)
 
-        self.hires_badge_label = Gtk.Label(label="")
-        self.hires_badge_label.set_visible(False)
+        self.album_label = Gtk.Label(label="", xalign=0.0)
+        self.album_label.set_ellipsize(Pango.EllipsizeMode.END)
+        self.album_label.add_css_class("caption")
+        self.album_label.add_css_class("dim-label")
+        self.album_label.add_css_class("player-link")
+        self.album_label.set_max_width_chars(30)
+        self.album_label.set_halign(Gtk.Align.START)
+        self.album_label.set_cursor_from_name("pointer")
+        self.album_label.set_visible(False)
+        album_click = Gtk.GestureClick()
+        album_click.connect("released", lambda *_: self.on_album_clicked and self.on_album_clicked())
+        self.album_label.add_controller(album_click)
 
-        sub_info_box.append(self.artist_label)
-        sub_info_box.append(self.hires_badge_label)
-
-        track_info_box.append(self.title_label)
-        track_info_box.append(sub_info_box)
+        track_info_box.append(title_row)
+        track_info_box.append(self.artist_label)
+        track_info_box.append(self.album_label)
         left_box.append(track_info_box)
 
         self.append(left_box)
@@ -521,7 +544,15 @@ class PlayerBar(Gtk.Box):
 
     def _on_track_changed(self, track: AudioTrack):
         self.title_label.set_text(track.title)
-        self.artist_label.set_text(track.artist or track.album or "")
+        self.artist_label.set_text(track.artist or "")
+        self.artist_label.set_visible(bool(track.artist))
+        album_txt = (track.album or "").strip()
+        if album_txt and album_txt != "Roon Bridge":
+            self.album_label.set_text(album_txt)
+            self.album_label.set_visible(True)
+        else:
+            self.album_label.set_text("")
+            self.album_label.set_visible(False)
         self._current_duration = track.duration
         self.duration_label.set_text(track.formatted_duration)
         self.seek_scale.set_range(0.0, max(1.0, track.duration))

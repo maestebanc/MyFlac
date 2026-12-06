@@ -1197,6 +1197,17 @@ class AudioEngine:
 
     def seek(self, position_seconds: float):
         """Solicita avanzar o retroceder en la pista actual de forma segura y sin bloqueos."""
+        custom_seek = getattr(self.current_track, "_custom_seek_cb", None)
+        if callable(custom_seek):
+            if self.state == PlaybackState.STOPPED:
+                return
+            position_seconds = max(0.0, position_seconds)
+            dur = self.get_duration()
+            if dur > 0:
+                position_seconds = min(position_seconds, max(0.0, dur - 0.5))
+            custom_seek(position_seconds)
+            self._notify_position(position_seconds, dur)
+            return
         if self._remote is not None:
             if self.state == PlaybackState.STOPPED:
                 return
@@ -1239,6 +1250,13 @@ class AudioEngine:
             log.warning("seek_simple a %.2fs no pudo ser despachado por GStreamer", position_seconds)
         self._notify_position(position_seconds, self.get_duration())
 
+    def get_raw_stream_position(self) -> float:
+        """Tiempo reproducido del stream actual de GStreamer sin sumar offset externo."""
+        if not self._playbin or self.state == PlaybackState.STOPPED:
+            return 0.0
+        success, pos_ns = self._playbin.query_position(Gst.Format.TIME)
+        return (pos_ns / Gst.SECOND) if success else 0.0
+
     def get_position(self) -> float:
         if self._remote is not None:
             return self._remote.position if self.state != PlaybackState.STOPPED else 0.0
@@ -1246,8 +1264,9 @@ class AudioEngine:
             return self._pending_seek
         if not self._playbin or self.state == PlaybackState.STOPPED:
             return 0.0
+        offset = float(getattr(self.current_track, "_position_offset", 0.0) or 0.0)
         success, pos_ns = self._playbin.query_position(Gst.Format.TIME)
-        return (pos_ns / Gst.SECOND) if success else 0.0
+        return ((pos_ns / Gst.SECOND) + offset) if success else offset
 
     def get_duration(self) -> float:
         if self.current_track and self.current_track.duration > 0:

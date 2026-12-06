@@ -237,6 +237,11 @@
     color: #f59e0b;
 }
 
+.player-link:hover {
+    text-decoration: underline;
+    opacity: 1.0;
+}
+
 /* Selector de salida de audio: sobrio, ancho fijo, dos líneas (nombre + estado) */
 .output-selector {
     border-radius: 10px;

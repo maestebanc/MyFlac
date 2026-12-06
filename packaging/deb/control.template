@@ -9,6 +9,7 @@ Recommends: gstreamer1.0-plugins-bad, gstreamer1.0-plugins-ugly, gstreamer1.0-al
 Homepage: https://maestebanc.github.io/MyFlac/
 Description: Bit-perfect Hi-Res audio player for GNOME
  MyFlac is an audiophile, bit-perfect music player built specifically for GNOME
- and Linux. Features hardware ALSA direct mode, official Qobuz Hi-Res and native
- Spotify streaming, UPnP / DLNA lossless network casting, synchronized lyrics,
- Wikipedia and Discogs insights, system tray mini-player and fullscreen Super-Player.
+ and Linux. Features hardware ALSA direct mode, Roon Server & Bit-Perfect Roon
+ Bridge integration, official Qobuz Hi-Res and native Spotify streaming,
+ UPnP / DLNA lossless network casting, synchronized lyrics, Wikipedia and
+ Discogs insights, system tray mini-player and fullscreen Super-Player.

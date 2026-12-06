@@ -2379,6 +2379,321 @@ STRINGS: dict[str, dict[str, str]] = {
         "en": "Browse and listen to Spotify (Lossy 320k). If disabled, it disappears from MyFlac.",
         "ca": "Explorar i escoltar Spotify (Lossy 320k). Si el desactives, desapareix de MyFlac.",
     },
+    "prefs.roon_desc": {
+        "es": "Conectar con un servidor Roon y actuar como receptor Roon Bridge Bit-Perfect (hasta 24/192).",
+        "en": "Connect to a Roon Server and act as a Bit-Perfect Roon Bridge receiver (up to 24/192).",
+        "ca": "Connectar amb un servidor Roon i actuar com a receptor Roon Bridge Bit-Perfect (fins a 24/192).",
+    },
+    "nav.roon": {
+        "es": "Roon",
+        "en": "Roon",
+        "ca": "Roon",
+    },
+    "nav.roon_tooltip": {
+        "es": "Explorar servidor Roon y receptor Roon Bridge",
+        "en": "Browse Roon Server and Roon Bridge receiver",
+        "ca": "Explorar servidor Roon i receptor Roon Bridge",
+    },
+    "setup.continue_roon": {
+        "es": "Conectar con Roon",
+        "en": "Connect to Roon",
+        "ca": "Connectar amb Roon",
+    },
+    "roon.all_genres": {
+        "es": "Todos los géneros",
+        "en": "All genres",
+        "ca": "Tots els gèneres",
+    },
+    "roon.cat.albums": {
+        "es": "Álbumes",
+        "en": "Albums",
+        "ca": "Àlbums",
+    },
+    "roon.cat.playlists": {
+        "es": "Listas de reproducción",
+        "en": "Playlists",
+        "ca": "Llistes de reproducció",
+    },
+    "roon.cat.radio": {
+        "es": "Live Radio",
+        "en": "Live Radio",
+        "ca": "Live Radio",
+    },
+    "roon.cat.qobuz": {
+        "es": "Qobuz (en Roon)",
+        "en": "Qobuz (in Roon)",
+        "ca": "Qobuz (a Roon)",
+    },
+    "roon.cat.tidal": {
+        "es": "TIDAL (en Roon)",
+        "en": "TIDAL (in Roon)",
+        "ca": "TIDAL (a Roon)",
+    },
+    "roon.search.tracks": {
+        "es": "Canciones",
+        "en": "Tracks",
+        "ca": "Cançons",
+    },
+    "roon.search_placeholder": {
+        "es": "Buscar artistas, discos o canciones en Roon...",
+        "en": "Search artists, albums or tracks in Roon...",
+        "ca": "Cercar artistes, discos o cançons a Roon...",
+    },
+    "qobuz.sort.tooltip": {
+        "es": "Ordenar resultados",
+        "en": "Sort results",
+        "ca": "Ordenar resultats",
+    },
+    "qobuz.sort.relevance": {
+        "es": "Popularidad / Relevancia",
+        "en": "Popularity / Relevance",
+        "ca": "Popularitat / Rellevància",
+    },
+    "qobuz.sort.year": {
+        "es": "Año",
+        "en": "Year",
+        "ca": "Any",
+    },
+    "qobuz.sort.title": {
+        "es": "Título",
+        "en": "Title",
+        "ca": "Títol",
+    },
+    "qobuz.sort.artist": {
+        "es": "Artista",
+        "en": "Artist",
+        "ca": "Artista",
+    },
+    "qobuz.sort.asc": {
+        "es": "Orden ascendente (A → Z / antiguo → reciente)",
+        "en": "Ascending order (A → Z / oldest → newest)",
+        "ca": "Ordre ascendent (A → Z / antic → recent)",
+    },
+    "qobuz.sort.desc": {
+        "es": "Orden descendente (Z → A / reciente → antiguo)",
+        "en": "Descending order (Z → A / newest → oldest)",
+        "ca": "Ordre descendent (Z → A / recent → antic)",
+    },
+    "roon.login_required_title": {
+        "es": "Conecta con tu servidor Roon",
+        "en": "Connect to your Roon Server",
+        "ca": "Connecta amb el teu servidor Roon",
+    },
+    "roon.login_required_desc": {
+        "es": "Vincula MyFlac con tu Roon Core en red local para explorar su biblioteca y recibir audio sin pérdidas (hasta 24-bit / 192 kHz) directamente en el motor Bit-Perfect de MyFlac.",
+        "en": "Link MyFlac with your local Roon Core to browse its library and receive lossless audio (up to 24-bit / 192 kHz) directly into MyFlac's Bit-Perfect engine.",
+        "ca": "Vincula MyFlac amb el teu Roon Core a la xarxa local per explorar la seva biblioteca i rebre àudio sense pèrdues (fins a 24-bit / 192 kHz) directament al motor Bit-Perfect de MyFlac.",
+    },
+    "roon.connect_btn": {
+        "es": "Buscar y conectar Roon Server",
+        "en": "Discover & Connect Roon Server",
+        "ca": "Cercar i connectar Roon Server",
+    },
+    "roon.manual_token_btn": {
+        "es": "Configuración manual / Estado de Roon Bridge...",
+        "en": "Manual setup / Roon Bridge status...",
+        "ca": "Configuració manual / Estat de Roon Bridge...",
+    },
+    "roon.account.login_btn": {
+        "es": "Conectar Roon",
+        "en": "Connect Roon",
+        "ca": "Connectar Roon",
+    },
+    "roon.account.login_tooltip": {
+        "es": "Conectar con un servidor Roon en red local",
+        "en": "Connect to a Roon Server on your local network",
+        "ca": "Connectar amb un servidor Roon a la xarxa local",
+    },
+    "roon.account.connected_btn": {
+        "es": "Roon: {name}",
+        "en": "Roon: {name}",
+        "ca": "Roon: {name}",
+    },
+    "roon.account.connected_tooltip": {
+        "es": "Servidor Roon conectado ({plan})",
+        "en": "Roon Server connected ({plan})",
+        "ca": "Servidor Roon connectat ({plan})",
+    },
+    "roon.banner.enable_audio": {
+        "es": "Para recibir audio Roon Bridge aquí, activa el dispositivo Squeezebox «{name}» en Roon → Ajustes → Audio.",
+        "en": "To receive Roon Bridge audio here, enable the Squeezebox device “{name}” in Roon → Settings → Audio.",
+        "ca": "Per rebre àudio Roon Bridge aquí, activa el dispositiu Squeezebox «{name}» a Roon → Ajustos → Àudio.",
+    },
+    "roon.banner.configure_btn": {
+        "es": "Ver estado",
+        "en": "View status",
+        "ca": "Veure estat",
+    },
+    "roon.dialog.title": {
+        "es": "Servidor Roon y Roon Bridge",
+        "en": "Roon Server & Roon Bridge",
+        "ca": "Servidor Roon i Roon Bridge",
+    },
+    "roon.dialog.status_group": {
+        "es": "Estado del enlace con Roon",
+        "en": "Roon Link Status",
+        "ca": "Estat de l'enllaç amb Roon",
+    },
+    "roon.dialog.steps_help": {
+        "es": "1) Autoriza la extensión «MyFlac» en Roon → Ajustes → Extensiones.  2) Activa «Activar compatibilidad con Squeezebox» en Roon → Ajustes → Configuración y habilita el dispositivo «MyFlac» en Ajustes → Audio.",
+        "en": "1) Enable the “MyFlac” extension in Roon → Settings → Extensions.  2) Turn on “Enable Squeezebox support” in Roon → Settings → Setup and enable “MyFlac” under Settings → Audio.",
+        "ca": "1) Autoritza l'extensió «MyFlac» a Roon → Ajustos → Extensions.  2) Activa la compatibilitat Squeezebox a Roon → Ajustos → Configuració i habilita «MyFlac» a Ajustos → Àudio.",
+    },
+    "roon.dialog.core_connected": {
+        "es": "Conectado y autorizado en «{name}»",
+        "en": "Connected & authorized on “{name}”",
+        "ca": "Connectat i autoritzat a «{name}»",
+    },
+    "roon.dialog.waiting_auth_title": {
+        "es": "Esperando autorización en Roon...",
+        "en": "Waiting for authorization in Roon...",
+        "ca": "Esperant autorització a Roon...",
+    },
+    "roon.dialog.waiting_auth_sub": {
+        "es": "Abre la app de Roon → Ajustes → Extensiones y pulsa «Activar» junto a MyFlac.",
+        "en": "Open the Roon app → Settings → Extensions and click “Enable” next to MyFlac.",
+        "ca": "Obre l'app de Roon → Ajustos → Extensions i prem «Activar» al costat de MyFlac.",
+    },
+    "roon.dialog.core_disconnected": {
+        "es": "Sin conexión con Roon Core",
+        "en": "Not connected to Roon Core",
+        "ca": "Sense connexió amb Roon Core",
+    },
+    "roon.dialog.core_disconnected_sub": {
+        "es": "Selecciona abajo tu servidor detectado o introduce su dirección IP.",
+        "en": "Select your discovered server below or enter its IP address.",
+        "ca": "Selecciona a sota el teu servidor detectat o introdueix la seva adreça IP.",
+    },
+    "roon.dialog.bridge_ready": {
+        "es": "Receptor Roon Bridge activo (zona «{zone}»)",
+        "en": "Roon Bridge receiver active (zone “{zone}”)",
+        "ca": "Receptor Roon Bridge actiu (zona «{zone}»)",
+    },
+    "roon.dialog.bridge_ready_sub": {
+        "es": "Listo para reproducir FLAC / PCM Bit-Perfect hasta 24-bit / 192 kHz hacia el motor de MyFlac.",
+        "en": "Ready to stream Bit-Perfect FLAC / PCM up to 24-bit / 192 kHz into MyFlac's audio engine.",
+        "ca": "Llest per reproduir FLAC / PCM Bit-Perfect fins a 24-bit / 192 kHz cap al motor de MyFlac.",
+    },
+    "roon.dialog.bridge_waiting_zone": {
+        "es": "Puente de audio conectado (falta activar «{name}» en Roon)",
+        "en": "Audio bridge connected (enable “{name}” in Roon)",
+        "ca": "Pont d'àudio connectat (falta activar «{name}» a Roon)",
+    },
+    "roon.dialog.bridge_waiting_zone_sub": {
+        "es": "Ve a Roon → Ajustes → Audio (apartado Squeezebox) y pulsa «Activar» en MyFlac.",
+        "en": "Go to Roon → Settings → Audio (Squeezebox section) and click “Enable” on MyFlac.",
+        "ca": "Ves a Roon → Ajustos → Àudio (apartat Squeezebox) i prem «Activar» a MyFlac.",
+    },
+    "roon.dialog.bridge_offline": {
+        "es": "Puente de audio SlimProto desconectado",
+        "en": "SlimProto audio bridge disconnected",
+        "ca": "Pont d'àudio SlimProto desconnectat",
+    },
+    "roon.dialog.bridge_offline_sub": {
+        "es": "Asegúrate de tener activada la compatibilidad con Squeezebox en Roon → Ajustes → Configuración.",
+        "en": "Make sure Squeezebox support is enabled in Roon → Settings → Setup.",
+        "ca": "Assegura't de tenir activada la compatibilitat Squeezebox a Roon → Ajustos → Configuració.",
+    },
+    "roon.dialog.zone_row": {
+        "es": "Zona de destino en Roon",
+        "en": "Target Roon Zone",
+        "ca": "Zona de destinació a Roon",
+    },
+    "roon.dialog.zone_subtitle": {
+        "es": "Zona donde se reproducirán los temas iniciados desde MyFlac",
+        "en": "Zone used when starting playback from MyFlac",
+        "ca": "Zona on es reproduiran els temes iniciats des de MyFlac",
+    },
+    "roon.dialog.zone_auto": {
+        "es": "Automática ({name})",
+        "en": "Automatic ({name})",
+        "ca": "Automàtica ({name})",
+    },
+    "roon.dialog.discovered_group": {
+        "es": "Servidores Roon en tu red local",
+        "en": "Roon Servers on your local network",
+        "ca": "Servidors Roon a la teva xarxa local",
+    },
+    "roon.dialog.rescan": {
+        "es": "Volver a buscar servidores Roon",
+        "en": "Rescan for Roon Servers",
+        "ca": "Tornar a cercar servidors Roon",
+    },
+    "roon.dialog.scanning": {
+        "es": "Buscando servidores Roon en la red...",
+        "en": "Scanning network for Roon Servers...",
+        "ca": "Cercant servidors Roon a la xarxa...",
+    },
+    "roon.dialog.none_found": {
+        "es": "No se detectaron servidores automáticamente",
+        "en": "No servers detected automatically",
+        "ca": "No s'han detectat servidors automàticament",
+    },
+    "roon.dialog.none_found_sub": {
+        "es": "Puedes introducir la dirección IP de tu Roon Core manualmente debajo.",
+        "en": "You can enter your Roon Core IP address manually below.",
+        "ca": "Pots introduir l'adreça IP del teu Roon Core manualment a sota.",
+    },
+    "roon.dialog.use_server_btn": {
+        "es": "Conectar",
+        "en": "Connect",
+        "ca": "Connectar",
+    },
+    "roon.dialog.connected_tag": {
+        "es": "Conectado",
+        "en": "Connected",
+        "ca": "Connectat",
+    },
+    "roon.dialog.manual_group": {
+        "es": "Conexión manual",
+        "en": "Manual Connection",
+        "ca": "Connexió manual",
+    },
+    "roon.dialog.host": {
+        "es": "Dirección IP o host del Roon Core",
+        "en": "Roon Core IP address or hostname",
+        "ca": "Adreça IP o host del Roon Core",
+    },
+    "roon.dialog.port": {
+        "es": "Puerto API de Roon (por defecto 9330)",
+        "en": "Roon API port (default 9330)",
+        "ca": "Port API de Roon (per defecte 9330)",
+    },
+    "roon.dialog.connect_btn": {
+        "es": "Conectar al servidor",
+        "en": "Connect to server",
+        "ca": "Connectar al servidor",
+    },
+    "roon.dialog.disconnect_btn": {
+        "es": "Desvincular",
+        "en": "Disconnect",
+        "ca": "Desvincular",
+    },
+    "roon.dialog.connecting": {
+        "es": "Conectando con {host}...",
+        "en": "Connecting to {host}...",
+        "ca": "Connectant amb {host}...",
+    },
+    "roon.err.zone_not_ready": {
+        "es": "Activa primero el dispositivo «{name}» en Roon → Ajustes → Audio (sección Squeezebox) para reproducir en MyFlac.",
+        "en": "Enable the “{name}” device first in Roon → Settings → Audio (Squeezebox section) to play through MyFlac.",
+        "ca": "Activa primer el dispositiu «{name}» a Roon → Ajustos → Àudio (secció Squeezebox) per reproduir a MyFlac.",
+    },
+    "roon.err.stream_unavailable": {
+        "es": "No se pudo reproducir «{title}» desde Roon: {error}",
+        "en": "Could not stream “{title}” from Roon: {error}",
+        "ca": "No s'ha pogut reproduir «{title}» des de Roon: {error}",
+    },
+    "roon.toast.queued": {
+        "es": "Añadido a la cola de Roon: «{title}»",
+        "en": "Added to Roon queue: “{title}”",
+        "ca": "Afegit a la cua de Roon: «{title}»",
+    },
+    "roon.toast.play_next": {
+        "es": "Se reproducirá a continuación en Roon: «{title}»",
+        "en": "Playing next in Roon: “{title}”",
+        "ca": "Es reproduirà a continuació a Roon: «{title}»",
+    },
     "qobuz.booklet.score": {
         "es": "Partitura",
         "en": "Score",
@@ -2389,4 +2704,50 @@ STRINGS: dict[str, dict[str, str]] = {
         "en": "Lyrics",
         "ca": "Lletres",
     },
+    "service.setup_guide_btn": {
+        "es": "Guía paso a paso en la web oficial ↗",
+        "en": "Step-by-step setup guide on the official website ↗",
+        "ca": "Guia pas a pas al web oficial ↗",
+    },
+    "service.setup_guide_short": {
+        "es": "Guía web ↗",
+        "en": "Web guide ↗",
+        "ca": "Guia web ↗",
+    },
+    "service.setup_guide_row_title": {
+        "es": "¿Cómo configurar {service} paso a paso?",
+        "en": "How to set up {service} step by step?",
+        "ca": "Com configurar {service} pas a pas?",
+    },
+    "service.setup_guide_row_sub": {
+        "es": "Abrir las instrucciones detalladas en la web oficial de MyFlac",
+        "en": "Open detailed setup instructions on the official MyFlac website",
+        "ca": "Obrir les instruccions detallades al web oficial de MyFlac",
+    },
 }
+
+
+def get_service_guide_url(service: str = "") -> str:
+    """Devuelve el enlace directo a la sección exacta de ayuda en la web oficial según el idioma activo."""
+    lang = get_language()
+    base = "https://maestebanc.github.io/MyFlac/"
+    if lang in ("en", "ca"):
+        base = f"https://maestebanc.github.io/MyFlac/{lang}/"
+    anchors = {
+        "roon": "#faq-roon",
+        "qobuz": "#faq-qobuz",
+        "spotify": "#faq-spotify",
+        "bitperfect": "#faq-bitperfect",
+        "upnp": "#faq-upnp",
+    }
+    return base + anchors.get((service or "").lower(), "#faq")
+
+
+def open_service_guide(service: str = "", parent=None) -> None:
+    """Abre en el navegador la guía oficial de configuración del servicio indicado."""
+    import gi
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import Gtk
+
+    url = get_service_guide_url(service)
+    Gtk.UriLauncher.new(url).launch(parent, None, None)

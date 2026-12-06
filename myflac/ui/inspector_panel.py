@@ -175,16 +175,21 @@ class InspectorPanel(Gtk.Box):
         self.artist_label = Gtk.Label(label="", xalign=0.5)
         self.artist_label.set_ellipsize(Pango.EllipsizeMode.END)
         self.artist_label.add_css_class("dim-label")
+        self.artist_label.add_css_class("player-link")
         self.artist_label.set_max_width_chars(25)
+        self.artist_label.set_cursor_from_name("pointer")
+        artist_click = Gtk.GestureClick()
+        artist_click.connect("released", lambda _g, n, _x, _y: n == 1 and getattr(self, "on_artist_clicked", None) and self.on_artist_clicked())
+        self.artist_label.add_controller(artist_click)
 
         self.album_label = Gtk.Label(label="", xalign=0.5)
         self.album_label.set_ellipsize(Pango.EllipsizeMode.END)
         self.album_label.add_css_class("dim-label")
+        self.album_label.add_css_class("player-link")
         self.album_label.set_max_width_chars(25)
         self.album_label.set_cursor_from_name("pointer")
-        self.album_label.set_tooltip_text("Doble clic para reproducir este álbum")
 
-        # Gesto de doble clic en álbum para reproducir desde la primera pista
+        # Gesto de clic en álbum para navegar al disco (y doble clic para reproducir local)
         album_click = Gtk.GestureClick()
         album_click.connect("released", self._on_album_label_clicked)
         self.album_label.add_controller(album_click)
@@ -402,6 +407,9 @@ class InspectorPanel(Gtk.Box):
             self._engine.seek(position)
 
     def _on_album_label_clicked(self, _gesture: Gtk.GestureClick, n_press: int, _x: float, _y: float):
+        if n_press == 1 and getattr(self, "on_album_clicked", None) and self.current_track:
+            self.on_album_clicked()
+            return
         if n_press == 2 and self.on_album_activate and self.current_track:
             if getattr(self.current_track, "is_stream", False):
                 return

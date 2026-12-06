@@ -2,7 +2,7 @@
 %define pysitelib %(python3 -c "import sys; print(f'/usr/lib/python{sys.version_info.major}.{sys.version_info.minor}/site-packages')")
 
 Name:           myflac
-Version:        0.3.0
+Version:        0.4.0
 Release:        1%{?dist}
 Summary:        Bit-perfect Hi-Res audio player for GNOME
 License:        GPL-3.0-or-later
@@ -24,10 +24,11 @@ Recommends:     yt-dlp
 
 %description
 MyFlac is an audiophile, bit-perfect music player built specifically for GNOME
-and Linux. Features hardware ALSA direct mode, official Qobuz Hi-Res and native
-Spotify streaming, UPnP / DLNA lossless network casting, column browser,
-synchronized lyrics with live scroll, rich album/artist metadata from Wikipedia
-and Discogs, system tray mini-player and fullscreen Super-Player.
+and Linux. Features hardware ALSA direct mode, Roon Server & Bit-Perfect Roon
+Bridge integration, official Qobuz Hi-Res and native Spotify streaming,
+UPnP / DLNA lossless network casting, column browser, synchronized lyrics with
+live scroll, rich album/artist metadata from Wikipedia and Discogs, system tray
+mini-player and fullscreen Super-Player.
 
 %install
 rm -rf %{buildroot}
@@ -77,6 +78,10 @@ update-desktop-database -q /usr/share/applications &>/dev/null || :
 gtk-update-icon-cache -q /usr/share/icons/hicolor &>/dev/null || :
 
 %changelog
+* Sun Dec 06 2026 Miguel Angel Esteban <maestebanc@gmail.com> - 0.4.0-1
+- Roon Server & Bit-Perfect Roon Bridge integration (SlimProto up to 24-bit/192 kHz FLAC/PCM, SOOD auto-discovery, unified global search across local library, Qobuz and TIDAL, playlists and Live Radio).
+- Catalog and artist discography sorting by Original Release Year, Popularity, Title, or Artist (ascending/descending) with fixed sticky headers while scrolling.
+- Clickable Artist and Album navigation across the transport bar, album header, and inspector panel with orange playing highlights and live wave indicators.
 * Sun Nov 29 2026 Miguel Angel Esteban <maestebanc@gmail.com> - 0.3.0-1
 - Native Spotify streaming integration with OAuth PKCE browser login, playlists, and full artist discographies.
 - Smart source-aware output management automatically suspending Bit-Perfect and UPnP / DLNA on Spotify.

@@ -331,6 +331,47 @@ class ColumnBrowserView(Gtk.Box):
                     self._on_album_activated(self.album_listbox, row)
                     return
 
+    def select_artist(self, artist_name: str):
+        """Navega al artista en la biblioteca local para mostrar todos sus discos sin reiniciar reproducción."""
+        if not artist_name:
+            return
+        if self.search_query:
+            self.set_search_query("")
+        target = artist_name.strip().lower()
+        for idx, (art, _) in enumerate(self._artists_data):
+            if art.strip().lower() == target:
+                row = self.artist_listbox.get_row_at_index(idx + 1)
+                if row:
+                    self.artist_listbox.select_row(row)
+                    row.grab_focus()
+                    return
+
+    def select_album(self, album_name: str, artist_name: str = ""):
+        """Navega al álbum en la biblioteca local para mostrar todas sus pistas sin reiniciar reproducción."""
+        if not album_name:
+            return
+        if self.search_query:
+            self.set_search_query("")
+        if artist_name:
+            self.select_artist(artist_name)
+        target = album_name.strip().lower()
+        for idx, (alb, _, _) in enumerate(self._albums_data):
+            if alb.strip().lower() == target:
+                row = self.album_listbox.get_row_at_index(idx + 1)
+                if row:
+                    self.album_listbox.select_row(row)
+                    row.grab_focus()
+                    return
+        self.current_artist = "__ALL__"
+        self.refresh_albums()
+        for idx, (alb, _, _) in enumerate(self._albums_data):
+            if alb.strip().lower() == target:
+                row = self.album_listbox.get_row_at_index(idx + 1)
+                if row:
+                    self.album_listbox.select_row(row)
+                    row.grab_focus()
+                    return
+
     # -------------------------------------------------------------------------
     # Búsqueda e Internacionalización
     # -------------------------------------------------------------------------

@@ -15,7 +15,7 @@ from ..audio.devices import AudioDevice, base_node_name, find_device_by_id, get_
 from ..audio.engine import AudioEngine, PlaybackState
 from ..audio.track import AudioTrack, load_track
 from ..audio.mpris import MprisServer
-from ..config import SPOTIFY_AVAILABLE, TIDAL_AVAILABLE, is_device_exclusive_enabled, save_config, set_device_exclusive_enabled
+from ..config import ROON_AVAILABLE, SPOTIFY_AVAILABLE, TIDAL_AVAILABLE, is_device_exclusive_enabled, save_config, set_device_exclusive_enabled
 from ..hires_cover import HiResCoverService
 from ..music_info import MusicInfoService
 from .. import __version__
@@ -40,6 +40,10 @@ from .style import apply_theme
 if SPOTIFY_AVAILABLE:
     from .spotify_view import SpotifyView
 
+if ROON_AVAILABLE:
+    from ..streaming.roon_client import get_roon_client
+    from .roon_view import RoonView
+
 # Altura por defecto (px) de los paneles Artista/Álbum sobre la lista de temas
 DEFAULT_BROWSER_SPLIT = 430
 # Segundos que debe sonar una pista antes de precargar sus fichas
@@ -63,6 +67,8 @@ class MainWindow(Adw.ApplicationWindow):
         self._inhibit_cookie: int = 0
         self.play_queue: list[AudioTrack] = []
         self._pending_activation: AudioTrack | None = None
+        self._restored_stream_track: AudioTrack | None = None
+        self._restored_roon_nav_id: str = ""
         self.mini_player: MiniPlayerWindow | None = None
         self._initial_startup_done = False
 
@@ -91,19 +97,30 @@ class MainWindow(Adw.ApplicationWindow):
         # 3. Servidor D-Bus MPRIS2 (control por teclas multimedia, auriculares y GNOME)
         self.mpris = MprisServer(window=self, engine=self.engine)
 
-        # 3.1 Vista de Spotify
+        # 3.1 Vistas de Spotify y Roon
         self.spotify_view: SpotifyView | None = None
+        self.roon_view: RoonView | None = None
+        self.roon_client = get_roon_client() if ROON_AVAILABLE else None
 
         # 4. Configurar vistas de UI
         self._build_ui()
         self._setup_actions_and_shortcuts()
 
-        # 4. Cablear eventos de reproducción automática de listas
+        # 4. Cablear eventos de reproducción automática de listas y puente Roon Bridge
         self.engine.on_track_finished = self._on_track_finished
         self.engine.on_error = self._on_playback_error
         self.engine.add_state_listener(self._on_engine_state_changed)
         self.engine.add_track_listener(self._on_engine_track_changed)
         self.engine.add_output_listener(self._update_output_status)
+        if self.roon_client is not None:
+            self.roon_client.engine_stream_position_cb = self.engine.get_raw_stream_position
+            self.roon_client.on_bridge_track = self._on_roon_bridge_track
+            self.roon_client.on_bridge_metadata = self._on_roon_bridge_metadata
+            self.roon_client.on_bridge_pause = self._on_roon_bridge_pause
+            self.roon_client.on_bridge_resume = self._on_roon_bridge_resume
+            self.roon_client.on_bridge_stop = self._on_roon_bridge_stop
+            if not bool(self.cfg.get("roon_enabled", True)):
+                self.roon_client.bridge.stop()
         if self._saved_remote_id:
             self._restore_remote_output(self._saved_remote_id)
 
@@ -123,7 +140,7 @@ class MainWindow(Adw.ApplicationWindow):
         # Notificar estado inicial al inspector
         self._update_output_status()
 
-        # Restaurar inmediatamente el estado de la sesión guardada (artista, álbum, pista, posición)
+        # Restaurar inmediatamente el estado de la sesión guardada (servicio, álbum, pista, posición)
         self._restore_saved_session_state()
 
     def _build_ui(self):
@@ -182,11 +199,20 @@ class MainWindow(Adw.ApplicationWindow):
             self.btn_view_spotify.set_tooltip_text(i18n.t("nav.spotify_tooltip"))
             self.btn_view_spotify.connect("toggled", self._on_view_mode_toggled)
 
+        self.btn_view_roon = None
+        if ROON_AVAILABLE:
+            self.btn_view_roon = Gtk.ToggleButton(label=i18n.t("nav.roon"))
+            self.btn_view_roon.set_group(self.btn_view_library)
+            self.btn_view_roon.set_tooltip_text(i18n.t("nav.roon_tooltip"))
+            self.btn_view_roon.connect("toggled", self._on_view_mode_toggled)
+
         self.view_switcher_box.append(self.btn_view_library)
         self.view_switcher_box.append(self.btn_view_qobuz)
         self.view_switcher_box.append(self.btn_view_tidal)
         if self.btn_view_spotify:
             self.view_switcher_box.append(self.btn_view_spotify)
+        if self.btn_view_roon:
+            self.view_switcher_box.append(self.btn_view_roon)
         self.header_bar.pack_start(self.view_switcher_box)
 
         # Título limpio en el centro con versión
@@ -290,6 +316,7 @@ class MainWindow(Adw.ApplicationWindow):
             on_play_next=self._on_play_next_queue,
             parent_window=self,
         )
+        self.qobuz_view.on_album_selected = self._on_streaming_album_selected
         self.main_stack.add_named(self.qobuz_view, "qobuz")
 
         # Vista 3: TIDAL (misma vista con el cliente de la API oficial de TIDAL), si está activado
@@ -302,6 +329,7 @@ class MainWindow(Adw.ApplicationWindow):
                 on_play_next=self._on_play_next_queue,
                 parent_window=self,
             )
+            self.tidal_view.on_album_selected = self._on_streaming_album_selected
             self.main_stack.add_named(self.tidal_view, "tidal")
 
         # Vista 4: Spotify, si está activado
@@ -313,7 +341,20 @@ class MainWindow(Adw.ApplicationWindow):
                 on_play_next=self._on_play_next_queue,
                 parent_window=self,
             )
+            self.spotify_view.on_album_selected = self._on_streaming_album_selected
             self.main_stack.add_named(self.spotify_view, "spotify")
+
+        # Vista 5: Roon Server & Roon Bridge Bit-Perfect, si está activado
+        if ROON_AVAILABLE:
+            self.roon_view = RoonView(
+                on_track_activate=self._on_user_track_activated,
+                on_queue_track=self._on_add_to_queue,
+                on_play_list=self._on_play_tracks,
+                on_play_next=self._on_play_next_queue,
+                parent_window=self,
+            )
+            self.roon_view.on_album_selected = self._on_streaming_album_selected
+            self.main_stack.add_named(self.roon_view, "roon")
 
         self.paned.set_start_child(self.main_stack)
         self.apply_streaming_services()
@@ -321,6 +362,8 @@ class MainWindow(Adw.ApplicationWindow):
         # Panel Inspector de audio con visualizadores en tiempo real
         self.inspector = InspectorPanel(engine=self.engine)
         self.inspector.on_album_activate = self._on_album_activate_from_inspector
+        self.inspector.on_artist_clicked = self._on_player_bar_artist_clicked
+        self.inspector.on_album_clicked = self._on_player_bar_album_clicked
         self.inspector.on_visualizer_mode_changed = self._on_visualizer_mode_changed
         self.paned.set_end_child(self.inspector)
 
@@ -345,6 +388,8 @@ class MainWindow(Adw.ApplicationWindow):
         self.player_bar.is_network_allowed_cb = lambda: not self._is_spotify_context()
         self.player_bar.on_exclusive_toggled = self._on_exclusive_toggled
         self.player_bar.on_cover_clicked = self._toggle_cover_popup
+        self.player_bar.on_artist_clicked = self._on_player_bar_artist_clicked
+        self.player_bar.on_album_clicked = self._on_player_bar_album_clicked
         self._sync_exclusive_for_context()
 
         # Inicializar estado visual de repeat y shuffle desde configuración
@@ -405,33 +450,274 @@ class MainWindow(Adw.ApplicationWindow):
             self._initial_startup_done = True
             if getattr(self, "_needs_initial_setup", False):
                 self._show_library_setup_dialog()
-            else:
+            elif self.cfg.get("library_folders"):
                 # Escaneo RÁPIDO y transparente en segundo plano (no bloquea el inicio ni la UI)
                 log.info("Iniciando escaneo rápido de inicio en segundo plano...")
                 GLib.idle_add(lambda: self._trigger_library_scan(quick=True, silent=True))
 
+    @staticmethod
+    def _serialize_album(album) -> dict:
+        if album is None:
+            return {}
+        return {
+            "album_id": str(album.id or ""),
+            "title": album.title or "",
+            "artist": album.artist or "",
+            "artist_id": str(album.artist_id or ""),
+            "cover_url": album.cover_url or "",
+            "release_date": album.release_date or "",
+            "hires": bool(album.hires),
+            "maximum_bit_depth": int(album.maximum_bit_depth or 16),
+            "maximum_sampling_rate": float(album.maximum_sampling_rate or 44.1),
+            "genre_name": album.genre_name or "",
+            "kind": album.kind or "album",
+            "tracks_count": int(album.tracks_count or 0),
+            "custom_badge": getattr(album, "_custom_badge", "") or "",
+        }
+
+    def _streaming_views_map(self) -> dict[str, QobuzView | None]:
+        return {
+            "qobuz": getattr(self, "qobuz_view", None),
+            "tidal": getattr(self, "tidal_view", None),
+            "spotify": getattr(self, "spotify_view", None),
+            "roon": getattr(self, "roon_view", None),
+        }
+
+    def _on_streaming_album_selected(self, service: str, album):
+        sess = dict(self.cfg.get("last_session") or {})
+        views = dict(sess.get("views") or {})
+        views[service] = self._serialize_album(album)
+        sess["views"] = views
+        self.cfg["last_session"] = sess
+        save_config(self.cfg)
+
+    def _save_session_state(self):
+        """Persiste la vista activa, el disco abierto en cada servicio y la pista actual (local o streaming)."""
+        sess = dict(self.cfg.get("last_session") or {})
+        views = dict(sess.get("views") or {})
+        for svc, view in self._streaming_views_map().items():
+            if view is not None and view.selected_album is not None:
+                views[svc] = self._serialize_album(view.selected_album)
+        sess["views"] = views
+
+        if hasattr(self, "browser") and self.browser:
+            self.cfg["last_artist"] = self.browser.current_artist
+            self.cfg["last_album"] = self.browser.current_album
+
+        active_track = self.engine.current_track or self._restored_stream_track
+        if active_track is not None:
+            is_stream = bool(getattr(active_track, "is_stream", False))
+            svc = active_track.stream_service if is_stream else "library"
+            pos = (
+                float(self.engine.position or 0.0)
+                if self.engine.current_track is active_track
+                else float(getattr(active_track, "_saved_position", 0.0) or 0.0)
+            )
+            if not is_stream:
+                self.cfg["last_track_path"] = active_track.filepath
+                self.cfg["last_position"] = pos
+            sid = getattr(active_track, "stream_id", "") or ""
+            raw_tid = sid.split(":", 1)[1] if ":" in sid else sid
+            alb_id = str(getattr(active_track, "_source_album_id", "") or "")
+            if is_stream and not alb_id:
+                v = self._streaming_views_map().get(svc)
+                if v is not None and v.selected_album is not None:
+                    alb_id = str(v.selected_album.id or "")
+            roon_nav = ""
+            if svc == "roon":
+                roon_nav = (
+                    (self.roon_view._last_roon_nav_id if self.roon_view else "")
+                    or self._restored_roon_nav_id
+                )
+            sess["track"] = {
+                "is_stream": is_stream,
+                "service": svc,
+                "filepath": "" if is_stream else active_track.filepath,
+                "stream_id": sid,
+                "raw_track_id": raw_tid,
+                "album_id": alb_id,
+                "artist_id": str(getattr(active_track, "_source_artist_id", "") or ""),
+                "roon_nav_id": roon_nav,
+                "title": active_track.title or "",
+                "artist": active_track.artist or "",
+                "album": active_track.album or "",
+                "track_number": active_track.track_number,
+                "duration": float(active_track.duration or 0.0),
+                "sample_rate": int(active_track.sample_rate or 44100),
+                "bits_per_sample": int(active_track.bits_per_sample or 16),
+                "channels": int(active_track.channels or 2),
+                "bitrate": int(active_track.bitrate or 0),
+                "format_name": active_track.format_name or "FLAC",
+                "cover_url": active_track.cover_url or "",
+                "position": pos,
+            }
+
+        visible_view = self.main_stack.get_visible_child_name() if hasattr(self, "main_stack") else ""
+        if self.engine.state == PlaybackState.PLAYING and active_track is not None:
+            self.cfg["last_view"] = active_track.stream_service if getattr(active_track, "is_stream", False) else "library"
+        elif visible_view:
+            self.cfg["last_view"] = visible_view
+        self.cfg["last_session"] = sess
+
+    def _build_restored_stream_track(self, td: dict) -> AudioTrack | None:
+        svc = td.get("service") or ""
+        if not svc or svc == "library":
+            return None
+        raw_id = str(td.get("raw_track_id") or "")
+        sid = td.get("stream_id") or (f"{svc}:{raw_id}" if raw_id else f"{svc}:restored")
+        ext = "ogg" if svc == "spotify" else "flac"
+        track = AudioTrack(
+            filepath="",
+            filename=f"{svc}_{raw_id or 'restored'}.{ext}",
+            title=td.get("title") or "",
+            artist=td.get("artist") or "",
+            album=td.get("album") or "",
+            album_artist=td.get("artist") or "",
+            track_number=td.get("track_number"),
+            duration=float(td.get("duration") or 0.0),
+            sample_rate=int(td.get("sample_rate") or 44100),
+            bits_per_sample=int(td.get("bits_per_sample") or 16),
+            channels=int(td.get("channels") or 2),
+            bitrate=int(td.get("bitrate") or 0),
+            format_name=td.get("format_name") or ("Spotify" if svc == "spotify" else "FLAC"),
+            cover_url=td.get("cover_url") or "",
+            is_stream=True,
+            stream_id=sid,
+        )
+        track._source_album_id = str(td.get("album_id") or "")
+        track._source_artist_id = str(td.get("artist_id") or "")
+        track._saved_position = float(td.get("position") or 0.0)
+
+        view = self._streaming_views_map().get(svc)
+        if view is not None and raw_id and svc in ("qobuz", "spotify", "tidal"):
+            from ..streaming.qobuz_client import QobuzTrack
+
+            qt_id: int | str = int(raw_id) if (svc == "qobuz" and raw_id.isdigit()) else raw_id
+            qt = QobuzTrack(
+                id=qt_id,  # type: ignore[arg-type]
+                title=track.title,
+                artist=track.artist,
+                album_title=track.album,
+                duration=track.duration,
+                track_number=track.track_number or 1,
+                hires=track.is_hires,
+                bit_depth=track.bits_per_sample,
+                sample_rate=track.sample_rate,
+                cover_url=track.cover_url,
+                streamable=True,
+                album_id=track._source_album_id,
+            )
+            if svc == "spotify":
+                track.stream_resolver = lambda q=qt, c=view.client: c.get_stream_info(q)
+            else:
+                track.stream_resolver = lambda tid=qt_id, c=view.client: c.get_stream_info(tid)
+        return track
+
     def _restore_saved_session_state(self):
-        """Restaura instantáneamente el estado guardado de la sesión anterior (artista, álbum, pista, posición)."""
+        """Restaura el último servicio activo, el álbum abierto y la pista en reproducción al cerrar."""
         configured_folders = self.cfg.get("library_folders", [])
         db_folders = self.db.get_library_folders()
-
-        # Sincronizar si hace falta
         all_folders = list(dict.fromkeys(configured_folders + db_folders))
         valid_folders = [f for f in all_folders if os.path.isdir(f)]
 
-        if not valid_folders:
-            log.info("No hay carpetas de biblioteca configuradas.")
-            if not self.cfg.get("library_setup_dismissed", False):
+        sess = self.cfg.get("last_session") or {}
+        saved_views = sess.get("views") or {}
+        track_dict = sess.get("track") or {}
+        is_stream_track = bool(track_dict.get("is_stream"))
+        track_svc = (track_dict.get("service") or "") if is_stream_track else ("library" if track_dict else "")
+
+        # Si había una pista activa y last_view no coincide con ningún servicio desactivado, asegurar la pestaña
+        if track_svc and not self.cfg.get("last_view"):
+            self.cfg["last_view"] = track_svc
+        self.apply_streaming_services()
+
+        if valid_folders:
+            self._needs_initial_setup = False
+            self.cfg["library_folders"] = valid_folders
+            save_config(self.cfg)
+            for f in valid_folders:
+                self.db.add_library_folder(f)
+        else:
+            log.info("No hay carpetas de biblioteca local configuradas.")
+            if not self.cfg.get("library_setup_dismissed", False) and self.cfg.get("last_view", "library") == "library":
                 self._needs_initial_setup = True
+
+        # 1. Programar restauración de álbum abierto en cada vista de streaming
+        views_map = self._streaming_views_map()
+        for svc, v in views_map.items():
+            if v is None:
+                continue
+            alb_info = dict(saved_views.get(svc) or {})
+            if is_stream_track and track_svc == svc:
+                if not alb_info.get("album_id") and track_dict.get("album_id"):
+                    alb_info["album_id"] = track_dict["album_id"]
+                if not alb_info.get("title") and track_dict.get("album"):
+                    alb_info["title"] = track_dict["album"]
+                    alb_info["artist"] = track_dict.get("artist") or ""
+                    alb_info["cover_url"] = track_dict.get("cover_url") or ""
+
+                def on_ready(audio_tracks: list[AudioTrack], matched, _svc=svc):
+                    if self.engine.current_track is not None or self._restored_stream_track is None:
+                        return
+                    if getattr(self._restored_stream_track, "stream_service", "") != _svc:
+                        return
+                    if _svc == "roon" and matched is not None:
+                        self._restored_roon_nav_id = str(matched.id)
+                        return
+                    if isinstance(matched, AudioTrack):
+                        prev = self._restored_stream_track
+                        if prev.cover_loaded and not matched.cover_loaded:
+                            matched.cover_data = prev.cover_data
+                            matched.cover_mime = prev.cover_mime
+                            matched._cover_state = "loaded"
+                        matched._saved_position = getattr(prev, "_saved_position", 0.0)
+                        self._restored_stream_track = matched
+                        rest = audio_tracks[1:]
+                        for qt in rest:
+                            qt._from_context = True
+                        self.play_queue = rest
+                        self.player_bar.update_queue(self.play_queue)
+
+                if alb_info:
+                    v.schedule_session_restore(alb_info, track_dict, on_tracks_ready=on_ready)
+            elif alb_info:
+                v.schedule_session_restore(alb_info)
+
+        # 2. Si la última pista activa era de streaming (Qobuz, Spotify, Roon, TIDAL), restaurarla en PlayerBar e Inspector
+        if is_stream_track:
+            if valid_folders:
+                self.browser.load_initial_data(
+                    initial_artist=self.cfg.get("last_artist", "__ALL__"),
+                    initial_album=self.cfg.get("last_album", "__ALL__"),
+                )
+            restored = self._build_restored_stream_track(track_dict)
+            if restored is not None:
+                self._restored_stream_track = restored
+                self._restored_roon_nav_id = str(track_dict.get("roon_nav_id") or "")
+                self._sync_exclusive_for_context(restored)
+                self.inspector.set_track(restored)
+                self.player_bar.set_track(restored)
+                saved_pos = float(track_dict.get("position") or 0.0)
+                if restored.duration > 0:
+                    self.player_bar._on_position_updated(min(saved_pos, restored.duration), restored.duration)
+                self.library_backdrop.set_artist(restored.artist)
+                for v in views_map.values():
+                    if v is not None:
+                        v.set_playing_track(restored, False, True)
+
+                def refresh_restored_cover():
+                    if self._restored_stream_track is restored and self.engine.current_track is None:
+                        self.inspector.set_track(restored)
+                        self.player_bar.set_track(restored)
+
+                restored.load_cover_async(refresh_restored_cover)
+                return
+
+        # 3. Pista de biblioteca local (o sin pista previa)
+        if not valid_folders:
             return
 
-        self._needs_initial_setup = False
-        self.cfg["library_folders"] = valid_folders
-        save_config(self.cfg)
-        for f in valid_folders:
-            self.db.add_library_folder(f)
-
-        last_path = self.cfg.get("last_track_path", "")
+        last_path = (track_dict.get("filepath") if track_dict and not is_stream_track else "") or self.cfg.get("last_track_path", "")
         last_artist = self.cfg.get("last_artist", "__ALL__")
         last_album = self.cfg.get("last_album", "__ALL__")
         known_selection = last_artist and last_artist != "__ALL__" and last_album and last_album != "__ALL__"
@@ -440,7 +726,8 @@ class MainWindow(Adw.ApplicationWindow):
         if known_selection or not last_path:
             self.browser.load_initial_data(initial_artist=last_artist, initial_album=last_album)
         if not last_path:
-            self._show_first_track()
+            if self.main_stack.get_visible_child_name() == "library":
+                self._show_first_track()
             return
 
         # La pista anterior (metadatos y portada) se lee en otro hilo: si está en una unidad de red,
@@ -469,16 +756,17 @@ class MainWindow(Adw.ApplicationWindow):
                     last_album = last_track.album
             self.browser.load_initial_data(initial_artist=last_artist, initial_album=last_album)
 
-        if last_track is None or self.engine.current_track is not None:
+        if last_track is None or self.engine.current_track is not None or self._restored_stream_track is not None:
             # Sin pista previa, o el usuario ya eligió otra mientras se cargaba
-            if self.engine.current_track is None:
+            if self.engine.current_track is None and self._restored_stream_track is None and self.main_stack.get_visible_child_name() == "library":
                 self._show_first_track()
             return False
         try:
             log.info("Restaurando pista de sesión anterior: '%s'", last_track.title)
             self.inspector.set_track(last_track)
             self.player_bar.set_track(last_track)
-            last_pos = float(self.cfg.get("last_position", 0.0))
+            sess_track = (self.cfg.get("last_session") or {}).get("track") or {}
+            last_pos = float(sess_track.get("position") if not sess_track.get("is_stream") and "position" in sess_track else self.cfg.get("last_position", 0.0))
             self.engine.load_track(last_track, play_now=False, initial_position=last_pos)
             self.browser.set_current_playing_track(last_track, is_paused=True)
             self.player_bar._on_position_updated(last_pos, last_track.duration)
@@ -489,9 +777,9 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _show_first_track(self):
         first_track = self.browser.get_selected_or_first_track()
-        if first_track and not self.inspector.current_track:
+        if first_track and not self.inspector.current_track and self._restored_stream_track is None:
             def show():
-                if not self.inspector.current_track and self.engine.current_track is None:
+                if not self.inspector.current_track and self.engine.current_track is None and self._restored_stream_track is None:
                     self.inspector.set_track(first_track)
                     self.player_bar.set_track(first_track)
             first_track.load_cover_async(show)
@@ -500,6 +788,7 @@ class MainWindow(Adw.ApplicationWindow):
         tidal_on = TIDAL_AVAILABLE and self.tidal_view is not None and bool(self.cfg.get("tidal_enabled", False))
         qobuz_on = bool(self.cfg.get("qobuz_enabled", True))
         spotify_on = SPOTIFY_AVAILABLE and self.spotify_view is not None and bool(self.cfg.get("spotify_enabled", True))
+        roon_on = ROON_AVAILABLE and self.roon_view is not None and bool(self.cfg.get("roon_enabled", True))
         dlg = LibrarySetupDialog(
             parent=self,
             on_folder_chosen=self._on_initial_folder_chosen,
@@ -508,6 +797,7 @@ class MainWindow(Adw.ApplicationWindow):
             tidal_enabled=tidal_on,
             qobuz_enabled=qobuz_on,
             spotify_enabled=spotify_on,
+            roon_enabled=roon_on,
         )
         dlg.present()
 
@@ -526,6 +816,8 @@ class MainWindow(Adw.ApplicationWindow):
             self.btn_view_qobuz.set_active(True)
         elif service == "spotify" and self.btn_view_spotify and self.btn_view_spotify.get_visible():
             self.btn_view_spotify.set_active(True)
+        elif service == "roon" and self.btn_view_roon and self.btn_view_roon.get_visible():
+            self.btn_view_roon.set_active(True)
 
     def _on_initial_folder_chosen(self, folder_path: str):
         log.info("Carpeta inicial seleccionada: %s", folder_path)
@@ -655,34 +947,51 @@ class MainWindow(Adw.ApplicationWindow):
             self.btn_view_spotify.set_tooltip_text(i18n.t("nav.spotify_tooltip"))
         if self.spotify_view:
             self.spotify_view.refresh_i18n()
+        if self.btn_view_roon:
+            self.btn_view_roon.set_label(i18n.t("nav.roon"))
+            self.btn_view_roon.set_tooltip_text(i18n.t("nav.roon_tooltip"))
+        if self.roon_view:
+            self.roon_view.refresh_i18n()
         self.search_entry.set_placeholder_text(i18n.t("header.search_placeholder"))
         self._rebuild_menu()
         self._update_output_status()
         self.browser.refresh_i18n()
 
     def apply_streaming_services(self):
-        """Muestra u oculta las pestañas de Qobuz, TIDAL y Spotify según configuración."""
+        """Muestra u oculta las pestañas de Qobuz, TIDAL, Spotify y Roon según configuración."""
         qobuz_on = bool(self.cfg.get("qobuz_enabled", True))
         tidal_on = TIDAL_AVAILABLE and self.tidal_view is not None and bool(self.cfg.get("tidal_enabled", False))
         spotify_on = SPOTIFY_AVAILABLE and self.spotify_view is not None and bool(self.cfg.get("spotify_enabled", True))
+        roon_on = ROON_AVAILABLE and self.roon_view is not None and bool(self.cfg.get("roon_enabled", True))
 
         self.btn_view_qobuz.set_visible(qobuz_on)
         self.btn_view_tidal.set_visible(tidal_on)
         if self.btn_view_spotify:
             self.btn_view_spotify.set_visible(spotify_on)
+        if self.btn_view_roon:
+            self.btn_view_roon.set_visible(roon_on)
+
+        if self.roon_client is not None:
+            if not roon_on:
+                self.roon_client.bridge.stop()
+            elif self.roon_client.host and not self.roon_client.bridge.connected:
+                self.roon_client.bridge.start(self.roon_client.host, self.roon_client.slimproto_port)
 
         # Solo queda la biblioteca: el selector de pestañas sobra
-        self.view_switcher_box.set_visible(qobuz_on or tidal_on or spotify_on)
+        self.view_switcher_box.set_visible(qobuz_on or tidal_on or spotify_on or roon_on)
         current = self.main_stack.get_visible_child_name()
         if (
             (current == "qobuz" and not qobuz_on)
             or (current == "tidal" and not tidal_on)
             or (current == "spotify" and not spotify_on)
+            or (current == "roon" and not roon_on)
         ):
             self.btn_view_library.set_active(True)  # Se estaba viendo el servicio desactivado
         else:
             last_view = self.cfg.get("last_view", "library")
-            if last_view == "spotify" and spotify_on and self.btn_view_spotify and not self.btn_view_spotify.get_active():
+            if last_view == "roon" and roon_on and self.btn_view_roon and not self.btn_view_roon.get_active():
+                self.btn_view_roon.set_active(True)
+            elif last_view == "spotify" and spotify_on and self.btn_view_spotify and not self.btn_view_spotify.get_active():
                 self.btn_view_spotify.set_active(True)
             elif last_view == "tidal" and tidal_on and not self.btn_view_tidal.get_active():
                 self.btn_view_tidal.set_active(True)
@@ -738,11 +1047,18 @@ class MainWindow(Adw.ApplicationWindow):
             self.cfg["last_view"] = "library"
             save_config(self.cfg)
             self._sync_exclusive_for_context()
-        elif btn is self.btn_view_qobuz or btn is self.btn_view_tidal or (self.btn_view_spotify and btn is self.btn_view_spotify):
+        elif (
+            btn is self.btn_view_qobuz
+            or btn is self.btn_view_tidal
+            or (self.btn_view_spotify and btn is self.btn_view_spotify)
+            or (self.btn_view_roon and btn is self.btn_view_roon)
+        ):
             if btn is self.btn_view_qobuz:
                 view_name = "qobuz"
             elif btn is self.btn_view_tidal:
                 view_name = "tidal"
+            elif self.btn_view_roon and btn is self.btn_view_roon:
+                view_name = "roon"
             else:
                 view_name = "spotify"
             self.main_stack.set_visible_child_name(view_name)
@@ -811,6 +1127,9 @@ class MainWindow(Adw.ApplicationWindow):
                 return True
             if visible_view == "spotify" and getattr(self, "spotify_view", None) and hasattr(self.spotify_view, "search_entry"):
                 self.spotify_view.search_entry.grab_focus()
+                return True
+            if visible_view == "roon" and getattr(self, "roon_view", None) and hasattr(self.roon_view, "search_entry"):
+                self.roon_view.search_entry.grab_focus()
                 return True
             self.btn_search.set_active(not self.btn_search.get_active())
             if self.btn_search.get_active():
@@ -903,9 +1222,43 @@ class MainWindow(Adw.ApplicationWindow):
             self.btn_fullscreen.set_icon_name("view-fullscreen-symbolic")
             self.btn_fullscreen.set_tooltip_text(i18n.t("header.fullscreen"))
 
+    def _is_playing_roon_bridge(self) -> bool:
+        return bool(self.engine.current_track and getattr(self.engine.current_track, "stream_service", "") == "roon")
+
     def _toggle_play_pause(self):
-        """Alterna reproducción y pausa. Si no hay pista activa, arranca la primera pista disponible."""
+        """Alterna reproducción y pausa. Si no hay pista activa, arranca la pista restaurada o la primera disponible."""
+        if self._is_playing_roon_bridge() and self.roon_client and self.roon_client.control_bridge("playpause"):
+            return
         if not self.engine.current_track:
+            if self._restored_stream_track is not None:
+                rt = self._restored_stream_track
+                self._restored_stream_track = None
+                svc = getattr(rt, "stream_service", "")
+                if svc == "roon":
+                    if self.roon_client:
+                        z = self.roon_client.get_myflac_zone() or {}
+                        if z.get("state") == "paused" and self.roon_client.control_bridge("play"):
+                            return
+                    nav = self._restored_roon_nav_id or (
+                        str(self.roon_view.selected_album.id).removeprefix("playlist:")
+                        if self.roon_view and self.roon_view.selected_album
+                        else ""
+                    )
+                    if nav and self.roon_view:
+                        mode = "play_from_here" if self._restored_roon_nav_id else "play_now"
+                        self.roon_view._dispatch_roon_play(nav, mode=mode)
+                        return
+                    if self.roon_client and self.roon_client.control_bridge("playpause"):
+                        return
+                else:
+                    self._on_track_activated(rt)
+                    return
+            if (
+                self.main_stack.get_visible_child_name() == "roon"
+                and self.roon_client
+                and self.roon_client.control_bridge("playpause")
+            ):
+                return
             track = self.browser.get_selected_or_first_track()
             if track:
                 log.info("Play accionado sin pista activa -> iniciando: '%s'", track.title)
@@ -919,6 +1272,7 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _on_user_track_activated(self, track: AudioTrack):
         """El usuario elige una pista: lo que quedaba del álbum que sonaba antes sale de la cola."""
+        self._restored_stream_track = None
         context = [t for t in self.play_queue if getattr(t, "_from_context", False)]
         if context:
             log.info("Descartadas %d pistas pendientes del álbum anterior", len(context))
@@ -928,6 +1282,10 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _on_track_activated(self, track: AudioTrack):
         log.info("Pista activada: '%s' - '%s'", track.artist, track.title)
+        self._restored_stream_track = None
+        if self._is_playing_roon_bridge() and getattr(track, "stream_service", "") != "roon" and self.roon_client:
+            self.roon_client._active_roon_track = None
+            self.roon_client.control_bridge("pause")
         if track.needs_stream_url():
             # Las URL firmadas de streaming caducan: se pide una nueva fuera del hilo de la interfaz
             self._pending_activation = track
@@ -945,6 +1303,8 @@ class MainWindow(Adw.ApplicationWindow):
                         return False
                     if error:
                         self._pending_activation = None
+                        if self.engine.current_track is None:
+                            self._restored_stream_track = track
                         self._on_playback_error(i18n.t(f"{track.stream_service}.err.stream_unavailable", title=track.title, error=error))
                     else:
                         self._on_track_activated(track)
@@ -974,12 +1334,62 @@ class MainWindow(Adw.ApplicationWindow):
         self.player_bar.set_track(track)
         if self.mini_player:
             self.mini_player.set_track(track)
-        self.engine.load_track(track, play_now=True)
+        resume_pos = float(getattr(track, "_saved_position", 0.0) or 0.0)
+        track._saved_position = 0.0
+        if resume_pos > 2.0 and (not track.duration or resume_pos + 3.0 < track.duration):
+            self.engine.load_track(track, play_now=True, initial_position=resume_pos)
+        else:
+            self.engine.load_track(track, play_now=True)
         self._prepare_gapless_next()
         self._update_output_status()
 
+    # -------------------------------------------------------------------------
+    # Receptor Bit-Perfect Roon Bridge (SlimProto -> AudioEngine)
+    # -------------------------------------------------------------------------
+    def _on_roon_bridge_track(self, track: AudioTrack, gapless: bool):
+        """Recibe un flujo entrante desde el servidor Roon hacia el receptor Roon Bridge (SlimProto)."""
+        if not bool(self.cfg.get("roon_enabled", True)):
+            return
+        self._pending_activation = None
+        self._restored_stream_track = None
+        if gapless and self._is_playing_roon_bridge() and self.engine.state == PlaybackState.PLAYING:
+            log.info("Encadenando siguiente pista gapless desde Roon Bridge: '%s'", track.title)
+            track.load_cover_async()
+            self.engine.queue_next_track(track)
+            return
+
+        log.info("Iniciando stream Roon Bridge en AudioEngine: '%s' - '%s' (%s)", track.artist, track.title, track.badge_text)
+        self._sync_exclusive_for_context(track)
+        self.browser.set_current_playing_track(track, is_paused=False)
+        self.inspector.set_track(track)
+        self.player_bar.set_track(track)
+        if self.mini_player:
+            self.mini_player.set_track(track)
+        self.engine.load_track(track, play_now=True)
+        self._update_output_status()
+
+    def _on_roon_bridge_metadata(self, info: dict):
+        """Actualiza título, artista, álbum, duración y carátula cuando Roon notifica cambios en now_playing."""
+        track = info.get("track")
+        if track is None or self.engine.current_track is not track:
+            return
+        self.engine.renotify_track_changed()
+
+    def _on_roon_bridge_pause(self):
+        if self._is_playing_roon_bridge() and self.engine.state == PlaybackState.PLAYING:
+            self.engine.pause()
+
+    def _on_roon_bridge_resume(self):
+        if self._is_playing_roon_bridge() and self.engine.state == PlaybackState.PAUSED:
+            self.engine.play()
+
+    def _on_roon_bridge_stop(self):
+        if self._is_playing_roon_bridge():
+            self.engine.stop()
+
     def _on_engine_track_changed(self, track: AudioTrack):
         """Notificado cuando cambia la pista en reproducción (incluyendo encadenamiento gapless)."""
+        self._restored_stream_track = None
         if self.play_queue and self.play_queue[0] is track:
             # Encadenada sin pausa desde la cola: ya no es la siguiente
             self.play_queue.pop(0)
@@ -989,7 +1399,12 @@ class MainWindow(Adw.ApplicationWindow):
             track.load_cover_async(lambda: self.engine.current_track is track and self.engine.renotify_track_changed())
         is_paused = (self.engine.state == PlaybackState.PAUSED)
         self.browser.set_current_playing_track(track, is_paused=is_paused)
-        for view in (getattr(self, "qobuz_view", None), getattr(self, "tidal_view", None), getattr(self, "spotify_view", None)):
+        for view in (
+            getattr(self, "qobuz_view", None),
+            getattr(self, "tidal_view", None),
+            getattr(self, "spotify_view", None),
+            getattr(self, "roon_view", None),
+        ):
             if view is not None:
                 view.set_playing_track(track, self.engine.state == PlaybackState.PLAYING, is_paused)
         self.inspector.set_track(track)
@@ -1004,12 +1419,8 @@ class MainWindow(Adw.ApplicationWindow):
             self.mini_player.set_track(track)
         self._prepare_gapless_next()
         self._update_output_status()
-        if not getattr(track, "is_stream", False):
-            self.cfg["last_track_path"] = track.filepath
-            if hasattr(self, "browser") and self.browser:
-                self.cfg["last_artist"] = self.browser.current_artist
-                self.cfg["last_album"] = self.browser.current_album
-            save_config(self.cfg)
+        self._save_session_state()
+        save_config(self.cfg)
 
     def _prefetch_info(self, track: AudioTrack) -> bool:
         if self.engine.current_track is track:
@@ -1048,6 +1459,8 @@ class MainWindow(Adw.ApplicationWindow):
     def _next_candidate(self) -> AudioTrack | None:
         """Siguiente pista: repetición de una pista, luego la cola, y luego la biblioteca."""
         current = self.engine.current_track
+        if current is not None and getattr(current, "stream_service", "") == "roon":
+            return None
         repeat = self.cfg.get("repeat_mode", "none")
         if repeat == "one" and current is not None:
             return current
@@ -1059,6 +1472,8 @@ class MainWindow(Adw.ApplicationWindow):
         return self.browser.get_next_track(shuffle=shuffle, repeat_mode=repeat)
 
     def _prepare_gapless_next(self):
+        if self._is_playing_roon_bridge():
+            return
         nxt = self._next_candidate()
         if nxt is not None and nxt.needs_stream_url():
             # Se encadena cuando tenga URL; mientras tanto no queda encadenada ninguna otra
@@ -1096,6 +1511,9 @@ class MainWindow(Adw.ApplicationWindow):
         self._on_track_activated(tracks[0])
 
     def _play_next(self):
+        if self._is_playing_roon_bridge() and not self.play_queue:
+            if self.roon_client and self.roon_client.control_bridge("next"):
+                return
         if self.play_queue:
             nxt = self.play_queue.pop(0)
             self.player_bar.update_queue(self.play_queue)
@@ -1111,6 +1529,11 @@ class MainWindow(Adw.ApplicationWindow):
             log.info("Fin de la lista de reproducción alcanzado")
 
     def _play_previous(self):
+        if self._is_playing_roon_bridge():
+            if self.engine.position <= 3.0 and self.roon_client and self.roon_client.control_bridge("previous"):
+                return
+            self.engine.seek(0.0)
+            return
         current = self.engine.current_track
         if current is not None and (getattr(current, "is_stream", False) or self.engine.position > 3.0):
             self.engine.seek(0.0)
@@ -1122,6 +1545,10 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _on_track_finished(self):
         log.debug("Evento de pista finalizada recibido en MainWindow")
+        if self._is_playing_roon_bridge():
+            if self.roon_client is not None:
+                self.roon_client.bridge.notify_track_ended()
+            return
         GLib.idle_add(self._play_next)
 
     def _on_playback_error(self, err_msg: str):
@@ -1138,7 +1565,12 @@ class MainWindow(Adw.ApplicationWindow):
             is_playing=is_playing or is_paused,
             is_paused=is_paused,
         )
-        for view in (getattr(self, "qobuz_view", None), getattr(self, "tidal_view", None), getattr(self, "spotify_view", None)):
+        for view in (
+            getattr(self, "qobuz_view", None),
+            getattr(self, "tidal_view", None),
+            getattr(self, "spotify_view", None),
+            getattr(self, "roon_view", None),
+        ):
             if view is not None:
                 view.set_playing_track(self.engine.current_track, is_playing, is_paused)
 
@@ -1328,6 +1760,49 @@ class MainWindow(Adw.ApplicationWindow):
         log.info("Activando álbum completo desde Inspector: '%s'", album_name)
         self.browser.select_album_and_play(album_name)
 
+    def _navigate_for_playing_track(self, target: str):
+        """Navega al artista ('artist') o disco ('album') de la pista en reproducción en su servicio."""
+        track = self.engine.current_track or self._restored_stream_track
+        if track is None:
+            return
+        if not getattr(track, "is_stream", False):
+            if hasattr(self, "btn_view_library") and not self.btn_view_library.get_active():
+                self.btn_view_library.set_active(True)
+            if target == "artist" and track.artist:
+                self.browser.select_artist(track.artist)
+            elif target == "album" and track.album:
+                self.browser.select_album(track.album, track.artist or "")
+            return
+
+        svc = getattr(track, "stream_service", "")
+        btn_map = {
+            "qobuz": getattr(self, "btn_view_qobuz", None),
+            "tidal": getattr(self, "btn_view_tidal", None),
+            "spotify": getattr(self, "btn_view_spotify", None),
+            "roon": getattr(self, "btn_view_roon", None),
+        }
+        view_map = {
+            "qobuz": getattr(self, "qobuz_view", None),
+            "tidal": getattr(self, "tidal_view", None),
+            "spotify": getattr(self, "spotify_view", None),
+            "roon": getattr(self, "roon_view", None),
+        }
+        btn = btn_map.get(svc)
+        view = view_map.get(svc)
+        if btn is not None and btn.get_visible() and not btn.get_active():
+            btn.set_active(True)
+        if view is not None:
+            if target == "artist":
+                view.navigate_to_artist(track)
+            elif target == "album":
+                view.navigate_to_album(track)
+
+    def _on_player_bar_artist_clicked(self):
+        self._navigate_for_playing_track("artist")
+
+    def _on_player_bar_album_clicked(self):
+        self._navigate_for_playing_track("album")
+
     def _on_visualizer_mode_changed(self, mode: int):
         """Sincroniza el cambio de modo de osciloscopio del inspector con el mini-reproductor y configuración."""
         self.cfg["visualizer_mode"] = mode
@@ -1340,7 +1815,7 @@ class MainWindow(Adw.ApplicationWindow):
     def _toggle_cover_popup(self):
         if self.cover_popup.is_open:
             self.cover_popup.close()
-        elif not self.cover_popup.open_for_track(self.engine.current_track):
+        elif not self.cover_popup.open_for_track(self.engine.current_track or self._restored_stream_track):
             log.info("La pista actual no tiene portada que mostrar a gran tamaño")
 
     def _open_mini_player(self):
@@ -1351,8 +1826,9 @@ class MainWindow(Adw.ApplicationWindow):
             self._apply_repeat_ui(self.cfg.get("repeat_mode", "none"))
             self._apply_shuffle_ui(bool(self.cfg.get("shuffle", False)))
         self.mini_player.set_visualizer_mode(self.inspector.visualizer_mode, save=False)
-        if self.engine.current_track:
-            self.mini_player.set_track(self.engine.current_track)
+        active = self.engine.current_track or self._restored_stream_track
+        if active:
+            self.mini_player.set_track(active)
         self.mini_player.present_mini_player()
         self.set_visible(False)
 
@@ -1364,19 +1840,15 @@ class MainWindow(Adw.ApplicationWindow):
             self._apply_repeat_ui(self.cfg.get("repeat_mode", "none"))
             self._apply_shuffle_ui(bool(self.cfg.get("shuffle", False)))
         self.mini_player.set_visualizer_mode(self.inspector.visualizer_mode, save=False)
-        if self.engine.current_track:
-            self.mini_player.set_track(self.engine.current_track)
+        active = self.engine.current_track or self._restored_stream_track
+        if active:
+            self.mini_player.set_track(active)
         self.mini_player.present_super_player()
         self.set_visible(False)
 
     def _on_close_request(self, _window) -> bool:
-        # Guardar siempre el estado actual completo de la sesión
-        if hasattr(self, "browser") and self.browser:
-            self.cfg["last_artist"] = self.browser.current_artist
-            self.cfg["last_album"] = self.browser.current_album
-        if self.engine.current_track and not getattr(self.engine.current_track, "is_stream", False):
-            self.cfg["last_track_path"] = self.engine.current_track.filepath
-            self.cfg["last_position"] = self.engine.position
+        # Guardar siempre el estado actual completo de la sesión (servicio, álbum, pista y posición)
+        self._save_session_state()
         if hasattr(self, "inspector") and self.inspector:
             self.cfg["visualizer_mode"] = self.inspector.visualizer_mode
         w, h = self.get_default_size()
@@ -1419,6 +1891,8 @@ class MainWindow(Adw.ApplicationWindow):
             self._inhibit_cookie = 0
         if hasattr(self, "mpris"):
             self.mpris.stop()
+        if getattr(self, "roon_client", None) is not None:
+            self.roon_client.shutdown()
         self.engine.shutdown()
         log.info("Configuración final guardada. Adiós.")
         return False
