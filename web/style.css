@@ -1944,3 +1944,35 @@ section {
 @media (max-width: 359px) {
   .brand-name { display: none; }
 }
+
+/* --------------------------------------------------------------------------
+   Pantallas táctiles y estrechas (iPhone, iPad, Android)
+   Safari en iOS no da abasto a recalcular al desplazarse los desenfoques
+   (`filter: blur` de los orbes del fondo fijo y `backdrop-filter` de las
+   tarjetas) y pinta en negro lo que aún no ha rasterizado. Aquí se quitan los
+   desenfoques y se compensa con fondos algo más opacos.
+   -------------------------------------------------------------------------- */
+@media (hover: none), (max-width: 900px) {
+  :root,
+  :root[data-theme="dark"] {
+    --bg-card: rgba(21, 24, 32, 0.94);
+    --bg-header: rgba(10, 11, 14, 0.96);
+  }
+
+  :root[data-theme="light"] {
+    --bg-card: rgba(248, 244, 237, 0.96);
+    --bg-header: rgba(239, 233, 222, 0.97);
+  }
+
+  .ambient-orb,
+  .showcase-glow {
+    filter: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
