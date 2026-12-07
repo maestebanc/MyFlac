@@ -123,11 +123,11 @@ class SpotifyLoginDialog(Adw.PreferencesWindow):
         user_group.set_title(i18n.t("spotify.dialog.user_pass_group"))
         page.add(user_group)
 
-        self.user_row = Adw.EntryRow(title=i18n.t("qobuz.dialog.username"))
+        self.user_row = Adw.EntryRow(title=i18n.t("spotify.dialog.username"))
         self.user_row.set_text(self.client.username)
         user_group.add(self.user_row)
 
-        self.pass_row = Adw.PasswordEntryRow(title=i18n.t("qobuz.dialog.password"))
+        self.pass_row = Adw.PasswordEntryRow(title=i18n.t("spotify.dialog.password"))
         self.pass_row.set_text(self.client.password)
         user_group.add(self.pass_row)
 
@@ -242,8 +242,8 @@ class SpotifyAccountDialog(Adw.PreferencesWindow):
         page.add(group)
 
         name_row = Adw.ActionRow()
-        name_row.set_title(i18n.t("qobuz.dialog.username"))
-        name_row.set_subtitle(self.client.user_display_name or self.client.username or "Usuario de Spotify")
+        name_row.set_title(i18n.t("spotify.dialog.username"))
+        name_row.set_subtitle(self.client.user_display_name or self.client.username or i18n.t("spotify.dialog.user_fallback"))
         group.add(name_row)
 
         sub_row = Adw.ActionRow()

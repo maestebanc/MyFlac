@@ -2339,6 +2339,21 @@ STRINGS: dict[str, dict[str, str]] = {
         "en": "Log Out",
         "ca": "Tancar sessió",
     },
+    "spotify.dialog.username": {
+        "es": "Usuario",
+        "en": "Username",
+        "ca": "Usuari",
+    },
+    "spotify.dialog.password": {
+        "es": "Contraseña",
+        "en": "Password",
+        "ca": "Contrasenya",
+    },
+    "spotify.dialog.user_fallback": {
+        "es": "Usuario de Spotify",
+        "en": "Spotify user",
+        "ca": "Usuari de Spotify",
+    },
     "spotify.err.stream_unavailable": {
         "es": "No se pudo reproducir «{title}» desde Spotify: {error}",
         "en": "Could not stream “{title}” from Spotify: {error}",
