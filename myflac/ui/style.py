@@ -11,7 +11,8 @@ from gi.repository import Adw, Gdk, Gio, Gtk
 
 from ..constants import APP_ID
 
-_CSS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resources", "css")
+RESOURCES_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resources")
+_CSS_DIR = os.path.join(RESOURCES_DIR, "css")
 
 
 def _load_css(provider: Gtk.CssProvider, name: str) -> None:
@@ -263,7 +264,7 @@ def ensure_desktop_integration() -> None:
     try:
         import shutil
         base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-        data_icons = os.path.join(base_dir, "data", "icons", "hicolor")
+        data_icons = os.path.join(RESOURCES_DIR, "icons", "hicolor")
         user_icons = os.path.expanduser("~/.local/share/icons/hicolor")
         user_apps = os.path.expanduser("~/.local/share/applications")
 
@@ -300,11 +301,9 @@ def register_icon_theme() -> None:
     if not display:
         return
     icon_theme = Gtk.IconTheme.get_for_display(display)
-    base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    data_icons = os.path.join(base_dir, "data", "icons")
-    internal_icons = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resources", "icons")
+    internal_icons = os.path.join(RESOURCES_DIR, "icons")
     user_icons = os.path.expanduser("~/.local/share/icons")
     app_icons = "/app/share/icons"
-    for d in (data_icons, internal_icons, app_icons, user_icons):
+    for d in (internal_icons, app_icons, user_icons):
         if os.path.isdir(d):
             icon_theme.add_search_path(d)

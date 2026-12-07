@@ -531,17 +531,9 @@ class InspectorPanel(Gtk.Box):
 
     def _load_placeholder_image(self):
         """Carga el diseño estético de carátula MyFlac cuando no hay carátula activa."""
-        base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-        candidates = [
-            os.path.join(base_dir, "data", "placeholder-aesthetic.png"),
-            os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resources", "placeholder-aesthetic.png"),
-            os.path.join(base_dir, "data", "placeholder-aesthetic.svg"),
-        ]
-        for p in candidates:
-            if os.path.isfile(p):
-                file_obj = Gio.File.new_for_path(p)
-                self.placeholder_picture.set_file(file_obj)
-                break
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resources", "placeholder-aesthetic.png")
+        if os.path.isfile(path):
+            self.placeholder_picture.set_file(Gio.File.new_for_path(path))
 
     def _on_language_changed(self, _lang: str):
         """Actualiza todas las etiquetas estáticas al cambiar de idioma."""

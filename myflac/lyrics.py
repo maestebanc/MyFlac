@@ -13,6 +13,7 @@ from typing import Callable
 from gi.repository import GLib
 
 from .audio.track import AudioTrack
+from .constants import USER_AGENT
 from .logger import get_logger
 
 log = get_logger("lyrics")
@@ -320,7 +321,7 @@ class LyricsService:
             if duration and duration > 0:
                 params["duration"] = str(int(duration))
             url = f"https://lrclib.net/api/get?{urllib.parse.urlencode(params)}"
-            req = urllib.request.Request(url, headers={"User-Agent": "MyFlac/0.1.0 (https://github.com)"})
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=5) as resp:
                 if resp.status == 200:
                     return self._lrclib_entry_to_result(json.loads(resp.read().decode("utf-8")))
@@ -341,7 +342,7 @@ class LyricsService:
         try:
             query = f"{artist} {title}".strip()
             url = f"https://lrclib.net/api/search?q={urllib.parse.quote(query)}"
-            req = urllib.request.Request(url, headers={"User-Agent": "MyFlac/0.1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=5) as resp:
                 if resp.status == 200:
                     results = json.loads(resp.read().decode("utf-8"))
@@ -355,7 +356,7 @@ class LyricsService:
     def _query_lyrics_ovh(self, artist: str, title: str) -> str | None:
         try:
             url = f"https://api.lyrics.ovh/v1/{urllib.parse.quote(artist)}/{urllib.parse.quote(title)}"
-            req = urllib.request.Request(url, headers={"User-Agent": "MyFlac/0.1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=5) as resp:
                 if resp.status == 200:
                     data = json.loads(resp.read().decode("utf-8"))

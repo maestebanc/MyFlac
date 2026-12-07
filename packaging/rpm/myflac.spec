@@ -54,14 +54,14 @@ cp %{srcdir}/data/com.maestebanc.MyFlac.metainfo.xml %{buildroot}/usr/share/meta
 
 for size in 16 22 24 32 48 64 128 256 512; do
   mkdir -p %{buildroot}/usr/share/icons/hicolor/${size}x${size}/apps
-  cp %{srcdir}/data/icons/hicolor/${size}x${size}/apps/com.maestebanc.MyFlac.png %{buildroot}/usr/share/icons/hicolor/${size}x${size}/apps/
+  cp %{srcdir}/myflac/resources/icons/hicolor/${size}x${size}/apps/com.maestebanc.MyFlac.png %{buildroot}/usr/share/icons/hicolor/${size}x${size}/apps/
 done
 mkdir -p %{buildroot}/usr/share/icons/hicolor/scalable/apps
-cp %{srcdir}/data/icons/hicolor/scalable/apps/com.maestebanc.MyFlac.svg %{buildroot}/usr/share/icons/hicolor/scalable/apps/
+cp %{srcdir}/myflac/resources/icons/hicolor/scalable/apps/com.maestebanc.MyFlac.svg %{buildroot}/usr/share/icons/hicolor/scalable/apps/
 mkdir -p %{buildroot}/usr/share/icons/hicolor/symbolic/apps
-cp %{srcdir}/data/icons/hicolor/symbolic/apps/*.svg %{buildroot}/usr/share/icons/hicolor/symbolic/apps/
+cp %{srcdir}/myflac/resources/icons/hicolor/symbolic/apps/*.svg %{buildroot}/usr/share/icons/hicolor/symbolic/apps/
 mkdir -p %{buildroot}/usr/share/icons/hicolor/symbolic/actions
-cp %{srcdir}/data/icons/hicolor/symbolic/actions/*.svg %{buildroot}/usr/share/icons/hicolor/symbolic/actions/
+cp %{srcdir}/myflac/resources/icons/hicolor/symbolic/actions/*.svg %{buildroot}/usr/share/icons/hicolor/symbolic/actions/
 
 %files
 %{pysitelib}/myflac

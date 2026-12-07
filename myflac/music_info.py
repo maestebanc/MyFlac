@@ -25,12 +25,12 @@ from gi.repository import GLib
 
 from . import discogs, i18n, translate
 from .audio.track import AudioTrack
+from .constants import USER_AGENT
 from .logger import get_logger
 
 log = get_logger("music_info")
 
 # Wikimedia exige un User-Agent que identifique la aplicación y cómo contactar/consultarla
-USER_AGENT = "MyFlac/0.1.0 (https://github.com/maestebanc/MyFlac; reproductor de música para GNOME)"
 # Wikipedia limita las ráfagas de peticiones anónimas: se hacen de una en una y espaciadas
 WIKIPEDIA_MIN_INTERVAL = 0.5
 _wikipedia_lock = threading.Lock()

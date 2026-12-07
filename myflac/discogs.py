@@ -15,12 +15,12 @@ import urllib.request
 
 from gi.repository import GLib
 
+from .constants import USER_AGENT
 from .logger import get_logger
 
 log = get_logger("discogs")
 
 API = "https://api.discogs.com"
-USER_AGENT = "MyFlac/0.1.0 +https://github.com/maestebanc/MyFlac"
 # 25 peticiones/minuto sin cuenta: una cada 2,4 s como mínimo
 MIN_INTERVAL = 2.4
 _lock = threading.Lock()

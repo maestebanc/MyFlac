@@ -16,8 +16,8 @@ fi
 STAMP="$HOME/.local/share/myflac/.desktop_installed"
 if [ ! -f "$STAMP" ] || [ "$DIR/data/com.maestebanc.MyFlac.desktop" -nt "$STAMP" ]; then
     mkdir -p "$HOME/.local/share/icons/hicolor" "$HOME/.local/share/applications" "$HOME/.local/share/myflac"
-    if [ -d "$DIR/data/icons/hicolor" ]; then
-        cp -ru "$DIR/data/icons/hicolor/"* "$HOME/.local/share/icons/hicolor/" 2>/dev/null || true
+    if [ -d "$DIR/myflac/resources/icons/hicolor" ]; then
+        cp -ru "$DIR/myflac/resources/icons/hicolor/"* "$HOME/.local/share/icons/hicolor/" 2>/dev/null || true
     fi
     if [ -f "$DIR/data/com.maestebanc.MyFlac.desktop" ]; then
         sed "s|Exec=myflac|Exec=$DIR/run.sh %F|" "$DIR/data/com.maestebanc.MyFlac.desktop" > "$HOME/.local/share/applications/com.maestebanc.MyFlac.desktop"

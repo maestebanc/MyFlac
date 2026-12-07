@@ -52,16 +52,16 @@ EOF
 
     for size in 16 22 24 32 48 64 128 256 512; do
         mkdir -p "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps"
-        cp "data/icons/hicolor/${size}x${size}/apps/com.maestebanc.MyFlac.png" \
+        cp "myflac/resources/icons/hicolor/${size}x${size}/apps/com.maestebanc.MyFlac.png" \
            "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/"
     done
     mkdir -p "$pkgdir/usr/share/icons/hicolor/scalable/apps"
-    cp data/icons/hicolor/scalable/apps/com.maestebanc.MyFlac.svg \
+    cp myflac/resources/icons/hicolor/scalable/apps/com.maestebanc.MyFlac.svg \
        "$pkgdir/usr/share/icons/hicolor/scalable/apps/"
     mkdir -p "$pkgdir/usr/share/icons/hicolor/symbolic/apps"
-    cp data/icons/hicolor/symbolic/apps/*.svg \
+    cp myflac/resources/icons/hicolor/symbolic/apps/*.svg \
        "$pkgdir/usr/share/icons/hicolor/symbolic/apps/"
     mkdir -p "$pkgdir/usr/share/icons/hicolor/symbolic/actions"
-    cp data/icons/hicolor/symbolic/actions/*.svg \
+    cp myflac/resources/icons/hicolor/symbolic/actions/*.svg \
        "$pkgdir/usr/share/icons/hicolor/symbolic/actions/"
 }

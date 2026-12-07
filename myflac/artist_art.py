@@ -14,11 +14,11 @@ from typing import Callable
 
 from gi.repository import GLib
 
+from .constants import USER_AGENT
 from .logger import get_logger
 
 log = get_logger("artist_art")
 
-USER_AGENT = "MyFlac/0.1.0"
 
 # Tiempo que se recuerda que un artista no tiene foto pública antes de volver a preguntar
 NEGATIVE_CACHE_TTL = 7 * 24 * 3600

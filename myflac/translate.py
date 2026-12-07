@@ -17,11 +17,11 @@ import urllib.request
 
 from gi.repository import GLib
 
+from .constants import USER_AGENT
 from .logger import get_logger
 
 log = get_logger("translate")
 
-USER_AGENT = "MyFlac/0.1.0 (https://github.com/maestebanc/MyFlac)"
 GOOGLE_URL = "https://translate.googleapis.com/translate_a/single"
 MYMEMORY_URL = "https://api.mymemory.translated.net/get"
 GOOGLE_MAX_CHARS = 4500

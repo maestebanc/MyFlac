@@ -45,17 +45,17 @@ LAUNCHER
 
     for size in 16 22 24 32 48 64 128 256 512; do
         mkdir -p "$WORK/usr/share/icons/hicolor/${size}x${size}/apps"
-        cp "$REPO_ROOT/data/icons/hicolor/${size}x${size}/apps/com.maestebanc.MyFlac.png" \
+        cp "$REPO_ROOT/myflac/resources/icons/hicolor/${size}x${size}/apps/com.maestebanc.MyFlac.png" \
            "$WORK/usr/share/icons/hicolor/${size}x${size}/apps/"
     done
     mkdir -p "$WORK/usr/share/icons/hicolor/scalable/apps"
-    cp "$REPO_ROOT/data/icons/hicolor/scalable/apps/com.maestebanc.MyFlac.svg" \
+    cp "$REPO_ROOT/myflac/resources/icons/hicolor/scalable/apps/com.maestebanc.MyFlac.svg" \
        "$WORK/usr/share/icons/hicolor/scalable/apps/"
     mkdir -p "$WORK/usr/share/icons/hicolor/symbolic/apps"
-    cp "$REPO_ROOT/data/icons/hicolor/symbolic/apps/"*.svg \
+    cp "$REPO_ROOT/myflac/resources/icons/hicolor/symbolic/apps/"*.svg \
        "$WORK/usr/share/icons/hicolor/symbolic/apps/"
     mkdir -p "$WORK/usr/share/icons/hicolor/symbolic/actions"
-    cp "$REPO_ROOT/data/icons/hicolor/symbolic/actions/"*.svg \
+    cp "$REPO_ROOT/myflac/resources/icons/hicolor/symbolic/actions/"*.svg \
        "$WORK/usr/share/icons/hicolor/symbolic/actions/"
 
     INSTALLED_SIZE=$(find "$WORK/usr" -type f -exec stat -c %s {} + | awk '{s+=$1} END {print s}')

@@ -20,11 +20,11 @@ from gi.repository import GLib
 from PIL import Image
 
 from .audio.track import AudioTrack
+from .constants import USER_AGENT
 from .logger import get_logger
 
 log = get_logger("hires_cover")
 
-USER_AGENT = "MyFlac/0.1.0"
 # No se busca nada si la portada incrustada ya es al menos así de grande
 MIN_EMBEDDED_TO_SKIP = 1200
 # La versión descargada debe ser al menos este factor mayor que la incrustada
