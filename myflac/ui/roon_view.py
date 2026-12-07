@@ -367,17 +367,49 @@ class RoonView(QobuzView):
     def _play_from(self, album: QobuzAlbum, start: QobuzTrack | None = None):
         if start is not None:
             log.info("Solicitando a Roon reproducir desde pista: %s - %s", album.title, start.title)
-            self._dispatch_roon_play(str(start.id), mode="play_from_here")
+            self._play_tracks(album.tracks, start)
         else:
             clean_id = str(album.id).removeprefix("playlist:")
             log.info("Solicitando a Roon reproducir álbum/lista: %s", album.title)
             self._dispatch_roon_play(clean_id, mode="play_now")
 
     def _play_tracks(self, tracks: list[QobuzTrack], start: QobuzTrack | None = None):
+        """Reproduce `start` y, detrás, el resto de `tracks` hasta el final (el disco o la lista)."""
         target = start or (tracks[0] if tracks else None)
-        if target is not None:
-            mode = "play_from_here" if target.album_id else "play_now"
-            self._dispatch_roon_play(str(target.id), mode=mode)
+        if target is None:
+            return
+        ids = [str(t.id) for t in tracks]
+        try:
+            following = ids[ids.index(str(target.id)):]
+        except ValueError:
+            following = [str(target.id)]
+        self._dispatch_roon_play_from(following)
+
+    def _dispatch_roon_play_from(self, nav_ids: list[str]):
+        """Como `_dispatch_roon_play`, pero la primera pista suena ya y las demás quedan detrás en orden."""
+        if not nav_ids:
+            return
+        self._last_roon_nav_id = nav_ids[0]
+
+        def worker():
+            err = ""
+            try:
+                self.client.play_roon_from_here(nav_ids)
+            except Exception as e:
+                log.warning("No se pudo iniciar reproducción en Roon desde la pista: %s", e)
+                err = str(e)
+
+            def done():
+                if err:
+                    if self.parent_window is not None and hasattr(self.parent_window, "_on_playback_error"):
+                        self.parent_window._on_playback_error(err)
+                    else:
+                        self._toast(err)
+                return False
+
+            GLib.idle_add(done)
+
+        threading.Thread(target=worker, daemon=True, name="roon-play-from").start()
 
     def _play_entire_album(self, album: QobuzAlbum):
         clean_id = str(album.id).removeprefix("playlist:")

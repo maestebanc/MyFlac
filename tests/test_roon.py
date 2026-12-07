@@ -73,3 +73,58 @@ def test_apply_original_years_from_cached_map():
     ]
     c._apply_original_years(albums, artist_hint="Jean\u2010Michel Jarre")
     assert [a.release_date for a in albums] == ["1976", "2007", "2019", "2001", "2020"]
+
+
+def _fake_roon(action_titles=("Play Now", "Add Next", "Queue", "Start Radio")):
+    """Cliente Roon sin red: cada pista ofrece `action_titles` y se registran las acciones ejecutadas."""
+    import threading
+
+    c = RoonClient.__new__(RoonClient)
+    c._browse_lock = threading.Lock()
+    c._play_generation = 0
+    c.player_name = "MyFlac"
+    c.get_target_zone_id = lambda: "zone-1"
+    executed = []
+
+    def navigate(_hierarchy, _session, path):
+        track = path[0]
+        items = [{"hint": "action", "item_key": f"{track}|{t}", "title": t} for t in action_titles]
+        return {"list": {"level": 3}}, items
+
+    def browse(req):
+        executed.append(req["item_key"])
+        return {}
+
+    c._navigate_any_path_unlocked = navigate
+    c._browse = browse
+    return c, executed
+
+
+def test_play_from_here_plays_track_then_adds_the_rest_in_album_order():
+    """Doble clic en la 2.ª pista: suena ya y detrás quedan la 3.ª y la 4.ª, en ese orden."""
+    c, executed = _fake_roon()
+    c.play_roon_from_here(["t2", "t3", "t4"])
+    # «Add Next» se inserta justo tras la que suena: se añaden en orden inverso
+    assert executed == ["t2|Play Now", "t4|Add Next", "t3|Add Next"]
+
+
+def test_play_from_here_uses_native_action_when_roon_offers_it():
+    c, executed = _fake_roon(("Play Now", "Play From Here", "Add Next", "Queue"))
+    c.play_roon_from_here(["t2", "t3", "t4"])
+    assert executed == ["t2|Play From Here"]
+
+
+def test_play_from_here_never_queues_and_stops_when_a_newer_play_arrives():
+    c, executed = _fake_roon()
+    real_browse = c._browse
+
+    def browse(req):
+        real_browse(req)
+        if req["item_key"] == "t5|Add Next":
+            c._play_generation += 1  # el usuario ha hecho doble clic en otra canción
+        return {}
+
+    c._browse = browse
+    c.play_roon_from_here(["t1", "t2", "t3", "t4", "t5"])
+    assert executed == ["t1|Play Now", "t5|Add Next"]
+    assert not any(k.endswith("|Queue") for k in executed)

@@ -1180,6 +1180,9 @@ class RoonClient:
 
         self._lock = threading.Lock()
         self._browse_lock = threading.Lock()
+        # Cada orden de reproducción nueva invalida la anterior (p. ej. las pistas que aún se
+        # estaban añadiendo con «Add Next» al reproducir un disco desde una canción)
+        self._play_generation = 0
         self._ws: _MooWebSocket | None = None
         self._reconnecting = False
         self._stopping = False
@@ -2935,66 +2938,140 @@ class RoonClient:
         hacia la zona Roon Bridge «MyFlac».
         `mode`: "play_now" | "play_from_here" | "play_next" | "queue"
         """
+        zid = self._require_zone_id()
+        if mode in ("play_now", "play_from_here"):
+            self._play_generation += 1
+        with self._browse_lock:
+            nav_hierarchy, actions = self._resolve_actions_unlocked(nav_id, zid)
+            if actions is None:
+                return
+            chosen = self._pick_action(actions, mode) or actions[0]
+            self._run_action_unlocked(nav_hierarchy, zid, chosen)
+
+    def play_roon_from_here(self, track_nav_ids: list[str]):
+        """
+        Reproduce la primera pista de `track_nav_ids` y deja detrás, en orden, todas las demás
+        (normalmente el resto del disco o de la lista desde la canción elegida).
+
+        La API de Roon solo ofrece «Play Now», «Add Next», «Queue» y «Start Radio» en las pistas,
+        sin «Play From Here». Por eso: «Play Now» en la elegida y, después, «Add Next» con las
+        siguientes en orden inverso, ya que cada «Add Next» se coloca justo tras la que suena.
+        Si el servidor sí ofrece «Play From Here», se usa directamente.
+        """
+        ids = [str(t) for t in track_nav_ids if t]
+        if not ids:
+            return
+        zid = self._require_zone_id()
+        self._play_generation += 1
+        generation = self._play_generation
+
+        with self._browse_lock:
+            nav_hierarchy, actions = self._resolve_actions_unlocked(ids[0], zid)
+            if actions is None:
+                return
+            from_here = self._pick_action(actions, "play_from_here", strict=True)
+            if from_here is not None:
+                self._run_action_unlocked(nav_hierarchy, zid, from_here)
+                return
+            self._run_action_unlocked(nav_hierarchy, zid, self._pick_action(actions, "play_now") or actions[0])
+
+        # El resto, fuera del bloqueo para no frenar otras consultas mientras se añaden
+        for nav_id in reversed(ids[1:]):
+            if generation != self._play_generation:
+                log.info("Roon: se deja de añadir pistas, hay una orden de reproducción más reciente")
+                return
+            try:
+                with self._browse_lock:
+                    nav_hierarchy, actions = self._resolve_actions_unlocked(nav_id, zid, quiet=True)
+                    if not actions:
+                        continue
+                    add_next = self._pick_action(actions, "play_next", strict=True)
+                    if add_next is None:
+                        log.warning("Roon no ofrece «Add Next» para %s", nav_id)
+                        return
+                    self._run_action_unlocked(nav_hierarchy, zid, add_next, quiet=True)
+            except QobuzError as e:
+                log.warning("Roon: no se pudo añadir una pista a continuación: %s", e)
+        log.info("Roon: %d pistas detrás de la elegida", len(ids) - 1)
+
+    # Palabras clave de cada acción de Roon (en inglés, español y catalán, según el idioma del Core)
+    _ACTION_KEYWORDS = {
+        "play_from_here": ("from here", "desde aquí", "des d'aquí"),
+        "play_now": ("play now", "reproducir ahora", "reprodueix ara", "from here", "desde aquí"),
+        "play_next": ("add next", "play next", "a continuación", "següent"),
+        "queue": ("queue", "cola", "cua"),
+    }
+
+    @classmethod
+    def _pick_action(cls, actions: list[dict[str, Any]], mode: str, strict: bool = False) -> dict[str, Any] | None:
+        """Acción de Roon para `mode`. Sin `strict`, «play_from_here» admite también «Play Now»."""
+        wanted = cls._ACTION_KEYWORDS.get(mode, cls._ACTION_KEYWORDS["play_now"])
+        if mode == "play_from_here" and not strict:
+            wanted = wanted + cls._ACTION_KEYWORDS["play_now"]
+        for kw in wanted:
+            chosen = next((a for a in actions if kw in (a.get("title") or "").lower()), None)
+            if chosen:
+                return chosen
+        return None
+
+    def _require_zone_id(self) -> str:
         zid = self.get_target_zone_id()
         if not zid:
             raise QobuzError(i18n.t("roon.err.zone_not_ready", name=self.player_name or "MyFlac"))
+        return zid
 
+    def _resolve_actions_unlocked(
+        self, nav_id: str, zid: str, quiet: bool = False
+    ) -> tuple[str, list[dict[str, Any]] | None]:
+        """
+        Navega hasta el elemento `nav_id` y devuelve (jerarquía, acciones reproducibles).
+        Las acciones son None si el propio browse ya arrancó la reproducción (radio en vivo).
+        """
         hierarchy, path = self._decode_nav_id(nav_id)
         nav_hierarchy = "browse" if (path and path[0] == "__search__") else hierarchy
-        with self._browse_lock:
-            hdr, items = self._navigate_any_path_unlocked(hierarchy, "roon_play", path)
-            # En radio en vivo, el propio browse a veces arranca la reproducción directamente
-            if (hdr.get("action") == "none") or ((hdr.get("list") or {}).get("level") == 0 and not items):
-                return
+        hdr, items = self._navigate_any_path_unlocked(hierarchy, "roon_play", path)
+        # En radio en vivo, el propio browse a veces arranca la reproducción directamente
+        if (hdr.get("action") == "none") or ((hdr.get("list") or {}).get("level") == 0 and not items):
+            return nav_hierarchy, None
 
-            if not items:
-                raise QobuzError("No se encontraron acciones de reproducción para este elemento en Roon")
+        if not items:
+            raise QobuzError("No se encontraron acciones de reproducción para este elemento en Roon")
 
-            # Bajar niveles envoltorio (p. ej. versión de álbum/pista en resultados de búsqueda + botón Play Album)
-            # hasta llegar a los elementos `hint == "action"` (Play Now, Play From Here, Add Next, Queue)
-            for _ in range(3):
-                if any(it.get("hint") == "action" and it.get("item_key") for it in items):
-                    break
-                first = items[0] if items else None
-                if not first or not first.get("item_key") or first.get("hint") not in ("list", "action_list"):
-                    break
-                r_hdr = self._browse({
-                    "hierarchy": nav_hierarchy,
-                    "multi_session_key": "roon_play",
-                    "zone_or_output_id": zid,
-                    "item_key": first["item_key"],
-                })
-                if r_hdr.get("action") == "none":
-                    return
-                cnt = int((r_hdr.get("list") or {}).get("count") or 0)
-                items = self._load(nav_hierarchy, "roon_play", offset=0, count=min(max(cnt, 20), 50)) if cnt > 0 else []
-
-            actions = [it for it in items if it.get("hint") == "action" and it.get("item_key")]
-            if not actions:
-                raise QobuzError("Roon no devolvió ninguna acción reproducible")
-
-            kw_map = {
-                "play_from_here": ("from here", "desde aquí", "des d'aquí", "play now", "reproducir ahora", "reprodueix ara"),
-                "play_now": ("play now", "reproducir ahora", "reprodueix ara", "from here", "desde aquí"),
-                "play_next": ("add next", "play next", "a continuación", "següent"),
-                "queue": ("queue", "cola", "cua"),
-            }
-            wanted = kw_map.get(mode, kw_map["play_now"])
-            chosen = None
-            for kw in wanted:
-                chosen = next((a for a in actions if kw in (a.get("title") or "").lower()), None)
-                if chosen:
-                    break
-            if chosen is None:
-                chosen = actions[0]
-
-            log.info("Ejecutando acción Roon '%s' sobre zona '%s'", chosen.get("title"), self.player_name)
-            self._browse({
+        # Bajar niveles envoltorio (p. ej. versión de álbum/pista en resultados de búsqueda + botón Play Album)
+        # hasta llegar a los elementos `hint == "action"` (Play Now, Add Next, Queue…)
+        for _ in range(3):
+            if any(it.get("hint") == "action" and it.get("item_key") for it in items):
+                break
+            first = items[0] if items else None
+            if not first or not first.get("item_key") or first.get("hint") not in ("list", "action_list"):
+                break
+            r_hdr = self._browse({
                 "hierarchy": nav_hierarchy,
                 "multi_session_key": "roon_play",
                 "zone_or_output_id": zid,
-                "item_key": chosen["item_key"],
+                "item_key": first["item_key"],
             })
+            if r_hdr.get("action") == "none":
+                return nav_hierarchy, None
+            cnt = int((r_hdr.get("list") or {}).get("count") or 0)
+            items = self._load(nav_hierarchy, "roon_play", offset=0, count=min(max(cnt, 20), 50)) if cnt > 0 else []
+
+        actions = [it for it in items if it.get("hint") == "action" and it.get("item_key")]
+        if not actions:
+            raise QobuzError("Roon no devolvió ninguna acción reproducible")
+        if not quiet:
+            log.debug("Acciones Roon disponibles: %s", [a.get("title") for a in actions])
+        return nav_hierarchy, actions
+
+    def _run_action_unlocked(self, nav_hierarchy: str, zid: str, action: dict[str, Any], quiet: bool = False):
+        if not quiet:
+            log.info("Ejecutando acción Roon '%s' sobre zona '%s'", action.get("title"), self.player_name)
+        self._browse({
+            "hierarchy": nav_hierarchy,
+            "multi_session_key": "roon_play",
+            "zone_or_output_id": zid,
+            "item_key": action["item_key"],
+        })
 
     def to_audio_track(self, q_track: QobuzTrack) -> AudioTrack:
         t = AudioTrack(
