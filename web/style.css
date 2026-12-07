@@ -1812,9 +1812,12 @@ section {
   .suite-link { font-size: 0.78rem; padding: 4px 9px; }
 }
 
-/* La versión ya figura en la portada: deja sitio a los cuatro idiomas y al botón de tema */
-@media (max-width: 1300px) {
+/* Cinco idiomas siempre visibles en escritorio: la versión ya figura en la portada
+   y el enlace a Ko-fi se queda solo con la taza (el título sigue diciendo «Ko-fi») */
+@media (max-width: 1400px) {
   .version-badge { display: none; }
+  .kofi-link [data-i18n="nav_kofi"] { display: none; }
+  .lang-btn { padding: 4px 7px; }
 }
 
 @media (max-width: 1080px) {
@@ -1896,8 +1899,9 @@ section {
 @media (max-width: 600px) {
   .version-badge { display: none; }
   /* Cuatro idiomas, tema y menú en la cabecera de un móvil de 360 px */
-  .header-actions { gap: 6px; }
-  .lang-btn { padding: 4px 6px; }
+  .header-actions { gap: 4px; }
+  .lang-switcher { padding: 2px; }
+  .lang-btn { padding: 4px 5px; font-size: 0.68rem; }
 
   .hero-cta { flex-direction: column; width: 100%; }
   .hero-cta .btn { width: 100%; }
@@ -1925,4 +1929,9 @@ section {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Móviles muy estrechos: solo el logo, para que quepan los cinco idiomas, el tema y el menú */
+@media (max-width: 359px) {
+  .brand-name { display: none; }
 }
