@@ -78,7 +78,9 @@ update-desktop-database -q /usr/share/applications &>/dev/null || :
 gtk-update-icon-cache -q /usr/share/icons/hicolor &>/dev/null || :
 
 %changelog
-* Sun Dec 06 2026 Miguel Angel Esteban <maestebanc@gmail.com> - 0.4.0-1
+* Mon Dec 07 2026 Miguel Angel Esteban <maestebanc@gmail.com> - 0.4.0-1
+- System volume sync with PipeWire / PulseAudio on the System Default output (slider, media keys and GNOME volume control stay in step).
+- English interface when the system language is neither Spanish nor Catalan; fixed Spotify sign-in labels.
 - Roon Server & Bit-Perfect Roon Bridge integration (SlimProto up to 24-bit/192 kHz FLAC/PCM, SOOD auto-discovery, unified global search across local library, Qobuz and TIDAL, playlists and Live Radio).
 - Catalog and artist discography sorting by Original Release Year, Popularity, Title, or Artist (ascending/descending) with fixed sticky headers while scrolling.
 - Clickable Artist and Album navigation across the transport bar, album header, and inspector panel with orange playing highlights and live wave indicators.

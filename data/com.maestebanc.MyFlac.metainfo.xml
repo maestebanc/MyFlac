@@ -56,15 +56,20 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="0.4.0" date="2026-12-06">
+    <release version="0.4.0" date="2026-12-07">
       <description>
         <p>Roon Server &amp; Bit-Perfect Roon Bridge integration: automatic SOOD network discovery, one-click Roon Core extension pairing, integrated lossless Roon Bridge endpoint (SlimProto up to 24-bit / 192 kHz FLAC &amp; PCM routed directly to MyFlac's Bit-Perfect ALSA engine), unified global search across your local Roon library and linked Qobuz/TIDAL accounts, playlists, and Live Radio.</p>
         <p>Original-year discography &amp; catalog sorting: sort search results, catalogs, and artist discographies ascending or descending by Original Release Year, Popularity, Title, or Artist, with fixed sticky artist and album headers while scrolling.</p>
         <p>Interactive Artist &amp; Album links and live playing indicators: click any Artist or Album name in the transport bar, album header, or right-hand inspector panel to jump straight to that artist's discography or album tracklist on the active service, complete with orange playing highlights and animated wave indicators.</p>
+        <p>System volume sync: with the System Default output, the MyFlac volume slider now drives the system mixer (PipeWire / PulseAudio) and follows media keys and the GNOME volume control, without double attenuation.</p>
+        <p>The interface now opens in English when the system language is neither Spanish nor Catalan, and the Spotify sign-in dialog shows its username and password labels correctly.</p>
         <p xml:lang="es">Integración con Roon Server y receptor Bit-Perfect Roon Bridge: autodescubrimiento SOOD en red local, vinculación con Roon Core en un clic, receptor integrado sin pérdidas hasta 24-bit / 192 kHz FLAC y PCM conectado al motor Bit-Perfect ALSA de MyFlac, búsqueda global unificada (biblioteca local y cuentas de Qobuz/TIDAL en Roon), playlists y Live Radio.</p>
         <p xml:lang="es">Ordenación por año original y cabeceras fijas: ordena catálogos, búsquedas y discografías en sentido ascendente o descendente por año de lanzamiento original, popularidad, título o artista, manteniendo la cabecera del artista o disco fija al hacer scroll.</p>
         <p xml:lang="es">Enlaces interactivos de artista y álbum e indicadores en vivo: pulsa sobre el artista o el disco en la barra inferior, la cabecera o la columna derecha para saltar directamente a su discografía o lista de canciones en el servicio activo, con resaltado naranja e indicador animado en el disco y canción en reproducción.</p>
+        <p xml:lang="es">Volumen sincronizado con el sistema: con la salida «Predeterminado del sistema», el control de volumen de MyFlac mueve el mezclador del sistema (PipeWire / PulseAudio) y sigue las teclas multimedia y el volumen de GNOME, sin doble atenuación.</p>
+        <p xml:lang="es">La interfaz se abre en inglés si el idioma del sistema no es español ni catalán, y el diálogo de inicio de sesión de Spotify muestra bien las etiquetas de usuario y contraseña.</p>
         <p xml:lang="ca">Integració amb Roon Server i receptor Bit-Perfect Roon Bridge fins a 24-bit / 192 kHz amb cerca global unificada, ordenació de discografies per any original amb capçaleres fixes i enllaços interactius d'artista i àlbum amb indicadors de reproducció en viu.</p>
+        <p xml:lang="ca">Volum sincronitzat amb el sistema a la sortida «Predeterminada del sistema», interfície en anglès quan l'idioma del sistema no és castellà ni català, i etiquetes correctes al diàleg d'inici de sessió de Spotify.</p>
       </description>
     </release>
     <release version="0.3.0" date="2026-11-29">
