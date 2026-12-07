@@ -821,8 +821,17 @@ function applyThemedScreenshots(theme) {
   const modal = document.getElementById("lightboxModal");
   if (modalImg && modal && modal.classList.contains("active")) {
     const current = document.querySelector(`img[data-src-dark="${modalImg.dataset.darkSrc || ""}"]`);
-    if (current) modalImg.src = current.src;
+    if (current) modalImg.src = zoomSrc(current);
   }
+}
+
+// Captura para el zoom: el original a resolución completa solo en pantallas grandes.
+// Safari en iPhone/iPad deja en negro las imágenes de tantos megapíxeles (límite de memoria de imagen).
+function zoomSrc(img) {
+  const bigScreen = window.matchMedia && window.matchMedia("(min-width: 1100px) and (hover: hover)").matches;
+  const light = img.getAttribute("src") === img.getAttribute("data-src-light");
+  const hd = img.getAttribute(light ? "data-hd-light" : "data-hd-dark");
+  return bigScreen && hd ? hd : img.src;
 }
 
 function toggleTheme() {
@@ -1056,7 +1065,7 @@ function initLightbox() {
           caption = el.getAttribute("data-caption") || img.alt || "";
         }
         modalImg.dataset.darkSrc = img.getAttribute("data-src-dark") || "";
-        openLightbox(img.src, img.alt, caption);
+        openLightbox(zoomSrc(img), img.alt, caption);
       }
     });
   });

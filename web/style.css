@@ -257,8 +257,8 @@ a:hover {
   top: 0;
   z-index: 100;
   background-color: var(--bg-header);
-  backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
   border-bottom: 1px solid var(--border-subtle);
   transition: background-color var(--transition-normal);
 }
@@ -489,6 +489,7 @@ a:hover {
 
 .btn-secondary {
   background-color: var(--bg-card);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
@@ -530,6 +531,7 @@ a:hover {
   padding: 7px 18px;
   border-radius: var(--radius-pill);
   background-color: var(--bg-card);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   color: var(--text-primary);
   font-size: 0.84rem;
@@ -579,6 +581,7 @@ a:hover {
   padding: 12px 24px;
   border-radius: var(--radius-lg);
   background-color: var(--bg-card);
+  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-sm);
@@ -708,6 +711,7 @@ a:hover {
   padding: 5px;
   border-radius: var(--radius-pill);
   background-color: var(--bg-card);
+  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-sm);
@@ -838,8 +842,8 @@ a:hover {
   left: 20px;
   z-index: 5;
   background: rgba(14, 16, 22, 0.82);
-  backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   color: #ffffff;
   padding: 6px 14px;
   border-radius: var(--radius-pill);
@@ -859,8 +863,8 @@ a:hover {
   height: 50px;
   border-radius: 50%;
   background: rgba(18, 20, 27, 0.86);
-  backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   border: 1.5px solid rgba(255, 255, 255, 0.22);
   color: #ffffff;
   display: flex;
@@ -992,6 +996,7 @@ section {
 
 .signal-node {
   background-color: var(--bg-card);
+  -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   border: 1px solid var(--border-card);
   border-radius: var(--radius-lg);
@@ -1090,6 +1095,7 @@ section {
 
 .feature-card {
   background-color: var(--bg-card);
+  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border: 1px solid var(--border-card);
   border-radius: var(--radius-lg);
@@ -1340,6 +1346,7 @@ section {
 
 .download-card {
   background-color: var(--bg-card);
+  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border: 1px solid var(--border-card);
   border-radius: var(--radius-xl);
@@ -1489,6 +1496,7 @@ section {
   flex-direction: column;
   align-items: center;
   text-align: center;
+  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
 
@@ -1568,8 +1576,8 @@ section {
   position: absolute;
   inset: 0;
   background-color: rgba(5, 6, 9, 0.88);
-  backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
 .lightbox-dialog {
@@ -1635,6 +1643,7 @@ section {
 .faq-item {
   scroll-margin-top: 96px;
   background-color: var(--bg-card);
+  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border: 1px solid var(--border-card);
   border-radius: var(--radius-lg);
