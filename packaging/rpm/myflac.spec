@@ -1,5 +1,7 @@
 %define srcdir %{getenv:MYFLAC_SRCDIR}
-%define pysitelib %(python3 -c "import sys; print(f'/usr/lib/python{sys.version_info.major}.{sys.version_info.minor}/site-packages')")
+# El código va en /usr/share/myflac y el lanzador lo añade a sys.path: el paquete sirve para cualquier
+# versión de Python 3 (en site-packages quedaba atado a la versión de Python de la máquina que lo construye)
+%define appdir /usr/share/myflac
 
 Name:           myflac
 Version:        0.4.0
@@ -32,14 +34,16 @@ mini-player and fullscreen Super-Player.
 
 %install
 rm -rf %{buildroot}
-mkdir -p %{buildroot}%{pysitelib}
-cp -r %{srcdir}/myflac %{buildroot}%{pysitelib}/
-find %{buildroot}%{pysitelib}/myflac -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+mkdir -p %{buildroot}%{appdir}
+cp -r %{srcdir}/myflac %{buildroot}%{appdir}/
+find %{buildroot}%{appdir}/myflac -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 
 mkdir -p %{buildroot}/usr/bin
 cat > %{buildroot}/usr/bin/myflac <<'LAUNCHER'
 #!/usr/bin/python3
 import sys
+# MyFlac se instala en /usr/share/myflac, fuera de site-packages: así no depende de la versión de Python
+sys.path.insert(0, "/usr/share/myflac")
 from myflac.app import main
 if __name__ == "__main__":
     sys.exit(main())
@@ -64,7 +68,7 @@ mkdir -p %{buildroot}/usr/share/icons/hicolor/symbolic/actions
 cp %{srcdir}/myflac/resources/icons/hicolor/symbolic/actions/*.svg %{buildroot}/usr/share/icons/hicolor/symbolic/actions/
 
 %files
-%{pysitelib}/myflac
+%{appdir}/myflac
 /usr/bin/myflac
 /usr/share/applications/com.maestebanc.MyFlac.desktop
 /usr/share/metainfo/com.maestebanc.MyFlac.metainfo.xml
@@ -81,6 +85,8 @@ gtk-update-icon-cache -q /usr/share/icons/hicolor &>/dev/null || :
 * Mon Dec 07 2026 Miguel Angel Esteban <maestebanc@gmail.com> - 0.4.0-1
 - System volume sync with PipeWire / PulseAudio on the System Default output (slider, media keys and GNOME volume control stay in step).
 - English interface when the system language is neither Spanish nor Catalan; fixed Spotify sign-in labels.
+- Roon: double-clicking a track plays it followed by the rest of its album or list.
+- Installed under /usr/share/myflac so the package works with any Python 3 version.
 - Roon Server & Bit-Perfect Roon Bridge integration (SlimProto up to 24-bit/192 kHz FLAC/PCM, SOOD auto-discovery, unified global search across local library, Qobuz and TIDAL, playlists and Live Radio).
 - Catalog and artist discography sorting by Original Release Year, Popularity, Title, or Artist (ascending/descending) with fixed sticky headers while scrolling.
 - Clickable Artist and Album navigation across the transport bar, album header, and inspector panel with orange playing highlights and live wave indicators.

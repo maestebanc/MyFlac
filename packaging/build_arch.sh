@@ -23,16 +23,18 @@ else
     rm -rf "$WORK"
     mkdir -p "$WORK/usr/bin"
 
-    PY_VER="$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
-    SITE_PKG="$WORK/usr/lib/python${PY_VER}/site-packages"
-    mkdir -p "$SITE_PKG"
+    # Fuera de site-packages para no atar el paquete a la versión de Python de esta máquina
+    APP_DIR="$WORK/usr/share/myflac"
+    mkdir -p "$APP_DIR"
 
-    cp -r "$REPO_ROOT/myflac" "$SITE_PKG/"
-    find "$SITE_PKG/myflac" -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+    cp -r "$REPO_ROOT/myflac" "$APP_DIR/"
+    find "$APP_DIR/myflac" -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 
     cat > "$WORK/usr/bin/myflac" <<'LAUNCHER'
 #!/usr/bin/python3
 import sys
+# MyFlac se instala en /usr/share/myflac, fuera de site-packages: así no depende de la versión de Python
+sys.path.insert(0, "/usr/share/myflac")
 from myflac.app import main
 if __name__ == "__main__":
     sys.exit(main())

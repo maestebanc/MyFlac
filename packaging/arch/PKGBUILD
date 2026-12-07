@@ -28,16 +28,17 @@ source=()
 
 package() {
     cd "$srcdir/../.."
-    python -m installer --destdir="$pkgdir" dist/*.whl 2>/dev/null || {
-        local sitelib=$(python -c "import site; print(site.getsitepackages()[0])")
-        mkdir -p "$pkgdir/$sitelib"
-        cp -r myflac "$pkgdir/$sitelib/"
-    }
+    # Fuera de site-packages: el paquete sigue funcionando cuando Arch actualiza Python
+    mkdir -p "$pkgdir/usr/share/myflac"
+    cp -r myflac "$pkgdir/usr/share/myflac/"
+    find "$pkgdir/usr/share/myflac/myflac" -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 
     mkdir -p "$pkgdir/usr/bin"
     cat > "$pkgdir/usr/bin/myflac" <<'EOF'
 #!/usr/bin/python3
 import sys
+# MyFlac se instala en /usr/share/myflac, fuera de site-packages: así no depende de la versión de Python
+sys.path.insert(0, "/usr/share/myflac")
 from myflac.app import main
 if __name__ == "__main__":
     sys.exit(main())
