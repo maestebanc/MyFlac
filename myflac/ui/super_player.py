@@ -467,10 +467,13 @@ class SuperPlayerMixin:
 
     def _on_super_vol_scale_changed(self, scale: Gtk.Scale):
         val = scale.get_value()
-        self.engine.set_volume(val)
+        if not getattr(self, "_syncing_super_volume", False):
+            self.engine.set_volume(val)
+            if hasattr(self.main_window, "player_bar") and hasattr(self.main_window.player_bar, "vol_scale"):
+                pb = self.main_window.player_bar
+                if abs(pb.vol_scale.get_value() - val) > 0.005:
+                    pb.vol_scale.set_value(val)
         self._update_volume_icons(val)
-        if hasattr(self.main_window, "player_bar") and hasattr(self.main_window.player_bar, "vol_scale"):
-            self.main_window.player_bar.vol_scale.set_value(val)
 
     def _on_super_vol_btn_clicked(self, _btn: Gtk.Button):
         if self.engine.volume > 0.0:
@@ -489,7 +492,9 @@ class SuperPlayerMixin:
         self.super_vol_scale.set_sensitive(adjustable)
         self.super_vol_btn.set_tooltip_text(volume_tooltip(self.engine))
         if adjustable and abs(self.super_vol_scale.get_value() - self.engine.volume) > 0.001:
+            self._syncing_super_volume = True
             self.super_vol_scale.set_value(self.engine.volume)
+            self._syncing_super_volume = False
 
     def _update_volume_icons(self, val: float):
         if val <= 0.001:

@@ -18,6 +18,7 @@ from gi.repository import GLib, Gst
 from ..logger import get_logger
 from .. import i18n
 from .hwmixer import HardwareMixer
+from .sysvolume import SystemVolumeMonitor
 from .devices import (
     AudioDevice,
     base_node_name,
@@ -128,11 +129,14 @@ class AudioEngine:
         self._output_listeners: list[Callable[[], None]] = []
         # Renderer UPnP/DLNA activo: si no es None, el audio no pasa por GStreamer
         self._remote: RemoteRenderer | None = None
+        # Sincronización bidireccional con el volumen del sistema cuando device_id == "default"
+        self._sys_vol = SystemVolumeMonitor(on_external_change=self._notify_output_changed)
         # Último reintento por URL de streaming caducada, por pista
         self._stream_retry_ts: dict[int, float] = {}
 
         log.info("Inicializando AudioEngine (device_id='%s', exclusivo=%s)", device_id, exclusive)
         self._init_pipeline()
+        self._sync_system_volume_monitor()
 
     def add_state_listener(self, callback: Callable[[PlaybackState], None]):
         """Registra un listener para cambios de estado de reproducción (play/pause/stop)."""
@@ -270,8 +274,8 @@ class AudioEngine:
         # Gapless: encadenar siguiente pista
         self._playbin.connect("about-to-finish", self._on_about_to_finish)
 
-        # Fijar volumen inicial (en exclusivo, siempre 0 dB)
-        self._playbin.set_property("volume", 1.0 if self.exclusive_active else self._sw_volume)
+        # Fijar volumen inicial (en exclusivo y en predeterminado del sistema, siempre 1.0 / 0 dB)
+        self._playbin.set_property("volume", 1.0 if (self.exclusive_active or self.using_system_volume) else self._sw_volume)
 
     def _allow_dsd_passthrough(self):
         """
@@ -683,6 +687,7 @@ class AudioEngine:
             self._rebuild_finish = None
             request, self._rebuild_request = self._rebuild_request, None
             self._init_pipeline()
+            self._sync_system_volume_monitor()
             self._notify_output_changed()
             if request and not (was_stopped and request[1] == 0.0 and not self._want_playing):
                 self.load_track(request[0], play_now=self._want_playing, initial_position=request[1])
@@ -797,6 +802,9 @@ class AudioEngine:
             self._remote.shutdown()
             self._remote = None
 
+        if getattr(self, "_sys_vol", None) is not None:
+            self._sys_vol.stop()
+
         # El pipeline local se desmonta por completo (devuelve el DAC a PipeWire si estaba en exclusivo)
         self._cancel_pending_rebuild()
         self._rebuild_finish = None
@@ -894,12 +902,29 @@ class AudioEngine:
             self.on_error(i18n.t("devices.network_failed", name=name, reason=reason))
 
     @property
+    def using_system_volume(self) -> bool:
+        """True si la salida activa es «Predeterminado del sistema» (sincronizada con el mezclador del SO)."""
+        return self._remote is None and not self.exclusive_active and self.device_id == "default"
+
+    def _sync_system_volume_monitor(self):
+        if not hasattr(self, "_sys_vol") or self._sys_vol is None:
+            return
+        if self.using_system_volume:
+            self._sys_vol.start()
+        else:
+            self._sys_vol.stop()
+
+    @property
     def volume(self) -> float:
-        """Volumen efectivo: el del dispositivo de red, el del DAC en exclusivo (si tiene control propio) o el de GStreamer."""
+        """Volumen efectivo: el del dispositivo de red, el del DAC en exclusivo, el del sistema o el de GStreamer."""
         if self._remote is not None and self._remote.volume is not None:
             return self._remote.volume
         if self.exclusive_active and self.hw_mixer:
             return self.hw_mixer.get_volume()
+        if self.using_system_volume and getattr(self, "_sys_vol", None) is not None:
+            sys_v = self._sys_vol.get_volume()
+            if sys_v is not None:
+                return sys_v
         return self._sw_volume
 
     @property
@@ -914,7 +939,7 @@ class AudioEngine:
         return not self.exclusive_active or self.hw_mixer is not None
 
     def set_volume(self, vol: float):
-        """Ajusta el volumen: en el dispositivo de red, por hardware en el DAC en exclusivo, o por software con el mezclador."""
+        """Ajusta el volumen: en red, por hardware en el DAC, en el sistema o por software con GStreamer."""
         vol = max(0.0, min(1.0, vol))
         if self._remote is not None:
             self._remote.set_volume(vol)
@@ -923,6 +948,11 @@ class AudioEngine:
             if self.hw_mixer:
                 self._hw_volume_target = vol
                 self.hw_mixer.set_volume(vol)
+            return
+        if self.using_system_volume and getattr(self, "_sys_vol", None) is not None:
+            self._sys_vol.set_volume(vol)
+            if self._playbin:
+                self._playbin.set_property("volume", 1.0)
             return
         self._sw_volume = vol
         if self._playbin:
@@ -1469,6 +1499,8 @@ class AudioEngine:
 
     def shutdown(self):
         """Detiene la reproducción y devuelve la tarjeta a PipeWire."""
+        if getattr(self, "_sys_vol", None) is not None:
+            self._sys_vol.stop()
         if self._remote is not None:
             self._remote.stop_now(wait=True)
             self._remote.shutdown()
