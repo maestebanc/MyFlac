@@ -39,3 +39,28 @@ def test_library_setup_defaults():
     assert config.DEFAULTS["library_setup_dismissed"] is False
     assert config.DEFAULTS["last_view"] == "library"
     assert config.DEFAULTS["last_session"] == {}
+
+
+def test_system_language_detection_falls_back_to_english(monkeypatch):
+    """Español y catalán se respetan; cualquier otro idioma del sistema abre la app en inglés."""
+    from myflac import config
+    import locale
+
+    monkeypatch.setattr(locale, "getlocale", lambda *a: (None, None))
+    cases = {
+        "es_ES.UTF-8": "es",
+        "ca_ES.UTF-8": "ca",
+        "en_GB.UTF-8": "en",
+        "de_DE.UTF-8": "en",
+        "fr_FR.UTF-8": "en",
+        "nl_NL.UTF-8": "en",
+    }
+    for lang, expected in cases.items():
+        for var in ("LANGUAGE", "LC_ALL", "LC_MESSAGES"):
+            monkeypatch.delenv(var, raising=False)
+        monkeypatch.setenv("LANG", lang)
+        assert config._detect_system_language() == expected, lang
+
+    # LANGUAGE admite una lista de preferencias: se usa la primera soportada
+    monkeypatch.setenv("LANGUAGE", "de:ca:en")
+    assert config._detect_system_language() == "ca"

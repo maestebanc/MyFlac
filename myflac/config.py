@@ -11,11 +11,12 @@ gi.require_version("GLib", "2.0")
 from gi.repository import GLib
 
 SUPPORTED_LANGUAGES = ["es", "en", "ca"]
-DEFAULT_LANGUAGE_FALLBACK = "es"
+# Idioma si el sistema no está en ninguno de los soportados (francés, alemán…): inglés
+DEFAULT_LANGUAGE_FALLBACK = "en"
 
 
 def _detect_system_language() -> str:
-    """Detecta el idioma del sistema entre los soportados (es, en, ca)."""
+    """Detecta el idioma del sistema entre los soportados (es, en, ca); si no, inglés."""
     for var in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
         value = os.environ.get(var)
         if not value:
