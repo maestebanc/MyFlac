@@ -538,25 +538,38 @@ function getEffectiveTheme() {
   return "dark";
 }
 
-function initTheme() {
-  const saved = localStorage.getItem("myflac_theme");
-  if (saved === "light") {
-    applyTheme("light");
-  } else {
-    applyTheme("dark");
+const systemLightQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+
+function getSavedTheme() {
+  try {
+    const saved = localStorage.getItem("myflac_theme");
+    return saved === "light" || saved === "dark" ? saved : null;
+  } catch (e) {
+    return null;
   }
 }
 
-function applyTheme(theme) {
-  const root = document.documentElement;
-  if (theme === "light") {
-    root.setAttribute("data-theme", "light");
-    localStorage.setItem("myflac_theme", "light");
-  } else {
-    root.setAttribute("data-theme", "dark");
-    localStorage.setItem("myflac_theme", "dark");
+function getSystemTheme() {
+  return systemLightQuery && systemLightQuery.matches ? "light" : "dark";
+}
+
+// Sin elección guardada la web sigue el tema del sistema, también si cambia con la página abierta
+function initTheme() {
+  applyTheme(getSavedTheme() || getSystemTheme());
+  if (systemLightQuery && systemLightQuery.addEventListener) {
+    systemLightQuery.addEventListener("change", () => {
+      if (!getSavedTheme()) applyTheme(getSystemTheme());
+    });
   }
-  applyThemedScreenshots(theme === "light" ? "light" : "dark");
+}
+
+function applyTheme(theme, persist = false) {
+  const effective = theme === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", effective);
+  if (persist) {
+    try { localStorage.setItem("myflac_theme", effective); } catch (e) {}
+  }
+  applyThemedScreenshots(effective);
 }
 
 function applyThemedScreenshots(theme) {
@@ -577,12 +590,16 @@ function applyThemedScreenshots(theme) {
 function toggleTheme() {
   const effective = getEffectiveTheme();
   const next = effective === "dark" ? "light" : "dark";
-  applyTheme(next);
+  applyTheme(next, true);
 }
 
 // ==========================================
 // 4. Hero Interactive Carousel & Tabs Engine
 // ==========================================
+function prefersReducedMotion() {
+  return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+
 let currentSlideIndex = 0;
 let carouselAutoplayTimer = null;
 let isLightboxActive = false;
@@ -644,7 +661,7 @@ function initCarousel() {
 
   function startAutoplay() {
     stopAutoplay();
-    if (!isLightboxActive) {
+    if (!isLightboxActive && !prefersReducedMotion()) {
       carouselAutoplayTimer = setInterval(() => {
         updateSlide(currentSlideIndex + 1, false);
       }, 4500);
@@ -876,7 +893,7 @@ function openHashFaqItem() {
     });
     target.open = true;
     setTimeout(() => {
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
     }, 80);
   }
 }
