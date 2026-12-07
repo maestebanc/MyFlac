@@ -495,17 +495,6 @@ function detectLanguage() {
   return translations[pageLang] ? pageLang : "es";
 }
 
-function redirectToPreferredLanguage() {
-  let saved = null;
-  try { saved = localStorage.getItem("myflac_lang_choice"); } catch (e) { return false; }
-  const pageLang = detectLanguage();
-  if (!saved || saved === pageLang || !translations[saved]) return false;
-  const link = document.querySelector(`.lang-btn[data-lang="${saved}"]`);
-  if (!link) return false;
-  window.location.replace(link.href + window.location.hash);
-  return true;
-}
-
 function setLanguage(lang) {
   if (!translations[lang]) lang = "es";
   currentLang = lang;
@@ -538,8 +527,6 @@ function getEffectiveTheme() {
   return "dark";
 }
 
-const systemLightQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
-
 function getSavedTheme() {
   try {
     const saved = localStorage.getItem("myflac_theme");
@@ -549,18 +536,9 @@ function getSavedTheme() {
   }
 }
 
-function getSystemTheme() {
-  return systemLightQuery && systemLightQuery.matches ? "light" : "dark";
-}
-
-// Sin elección guardada la web sigue el tema del sistema, también si cambia con la página abierta
+// Oscuro por defecto; solo se guarda el tema cuando el usuario lo cambia con el botón
 function initTheme() {
-  applyTheme(getSavedTheme() || getSystemTheme());
-  if (systemLightQuery && systemLightQuery.addEventListener) {
-    systemLightQuery.addEventListener("change", () => {
-      if (!getSavedTheme()) applyTheme(getSystemTheme());
-    });
-  }
+  applyTheme(getSavedTheme() || "dark");
 }
 
 function applyTheme(theme, persist = false) {
@@ -904,8 +882,6 @@ function openHashFaqItem() {
 document.addEventListener("DOMContentLoaded", () => {
   initTheme();
   setLanguage(detectLanguage());
-
-  if (redirectToPreferredLanguage()) return;
 
   document.querySelectorAll(".lang-btn").forEach((link) => {
     link.addEventListener("click", (event) => {

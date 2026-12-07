@@ -56,17 +56,41 @@
   <link rel="alternate icon" type="image/png" href="assets/icon-512.png">
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <script>
-    // Tema antes de pintar: el elegido por el usuario o, si no eligió, el del sistema
+    // Antes de pintar: idioma y tema, para no mostrar la página un instante en el idioma o tema equivocado
     (function() {
-      var t = null;
-      try { t = localStorage.getItem("myflac_theme"); } catch (e) {}
-      if (t !== "light" && t !== "dark") {
-        t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      var langs = ["es", "en", "ca"];
+      var page = document.documentElement.lang;
+      var store = null;
+      try { store = window.localStorage; } catch (e) {}
+      var get = function(key) { try { return store && store.getItem(key); } catch (e) { return null; } };
+
+      // Idioma: el elegido antes con los botones ES/EN/CA; si no hay elección, solo la portada en
+      // español mira el idioma del navegador (inglés por defecto si no habla ninguno de los tres).
+      // Los rastreadores no se redirigen: cada idioma tiene su dirección y su hreflang.
+      var target = null;
+      var saved = get("myflac_lang_choice");
+      var isBot = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent);
+      if (langs.indexOf(saved) !== -1) {
+        target = saved;
+      } else if (page === "es" && !isBot) {
+        target = "en";
+        var prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+        for (var i = 0; i < prefs.length; i++) {
+          var code = String(prefs[i]).toLowerCase().split("-")[0];
+          if (langs.indexOf(code) !== -1) { target = code; break; }
+        }
       }
-      document.documentElement.setAttribute("data-theme", t);
+      if (target && target !== page) {
+        var base = new URL(page === "es" ? "./" : "../", window.location.href).href;
+        window.location.replace(base + (target === "es" ? "" : target + "/") + window.location.hash);
+        return;
+      }
+
+      // Tema: oscuro salvo que el usuario haya elegido el claro con el botón
+      document.documentElement.setAttribute("data-theme", get("myflac_theme") === "light" ? "light" : "dark");
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=0.4.0-1">
+  <link rel="stylesheet" href="style.css?v=0.4.0-2">
 
   <!-- Open Graph / WhatsApp / Facebook -->
   <meta property="og:type" content="website">
@@ -920,6 +944,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=0.4.0-1"></script>
+  <script src="app.js?v=0.4.0-2"></script>
 </body>
 </html>
