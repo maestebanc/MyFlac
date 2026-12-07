@@ -3,11 +3,11 @@
 Genera las versiones estáticas de la web por idioma y el sitemap para los buscadores.
 
 web/index.html (español) es la fuente; las traducciones viven en web/app.js. Este script escribe:
-  - web/en/index.html y web/ca/index.html, ya traducidas (título, descripción, textos, datos
+  - web/<idioma>/index.html para en, ca, fr, de y nl, ya traducidas (título, descripción, textos, datos
     estructurados, dirección canónica y Open Graph en su idioma);
-  - web/sitemap.xml con las tres versiones enlazadas entre sí (hreflang).
+  - web/sitemap.xml con todas las versiones enlazadas entre sí (hreflang).
 
-Sin esto, los buscadores solo ven la página en español: el inglés y el catalán se aplicaban con
+Sin esto, los buscadores solo ven la página en español: las demás lenguas se aplicaban con
 JavaScript sobre la misma dirección. Lo ejecuta el despliegue de GitHub Pages; en local:
     python3 tools/build_web_languages.py
 """
@@ -21,8 +21,8 @@ from pathlib import Path
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 BASE_URL = "https://maestebanc.github.io/MyFlac/"
-LANGS = {"es": "", "en": "en/", "ca": "ca/"}
-OG_LOCALES = {"es": "es_ES", "en": "en_US", "ca": "ca_ES"}
+LANGS = {"es": "", "en": "en/", "ca": "ca/", "fr": "fr/", "de": "de/", "nl": "nl/"}
+OG_LOCALES = {"es": "es_ES", "en": "en_US", "ca": "ca_ES", "fr": "fr_FR", "de": "de_DE", "nl": "nl_NL"}
 # Textos alternativos de las capturas (también cuentan para la búsqueda de imágenes)
 IMAGE_ALTS = {
     "en": {
@@ -34,6 +34,21 @@ IMAGE_ALTS = {
         "MyFlac Ventana Principal": "MyFlac finestra principal",
         "MyFlac Super-Reproductor a Pantalla Completa": "MyFlac Super-Reproductor a pantalla completa",
         "MyFlac Mini-Reproductor": "MyFlac Mini-Reproductor",
+    },
+    "fr": {
+        "MyFlac Ventana Principal": "MyFlac fenêtre principale",
+        "MyFlac Super-Reproductor a Pantalla Completa": "MyFlac Super-Player plein écran",
+        "MyFlac Mini-Reproductor": "MyFlac Mini-Player",
+    },
+    "de": {
+        "MyFlac Ventana Principal": "MyFlac Hauptfenster",
+        "MyFlac Super-Reproductor a Pantalla Completa": "MyFlac Super-Player im Vollbild",
+        "MyFlac Mini-Reproductor": "MyFlac Mini-Player",
+    },
+    "nl": {
+        "MyFlac Ventana Principal": "MyFlac hoofdvenster",
+        "MyFlac Super-Reproductor a Pantalla Completa": "MyFlac Super-Player op volledig scherm",
+        "MyFlac Mini-Reproductor": "MyFlac Mini-Player",
     },
 }
 _RELATIVE_ATTR = re.compile(r'(\s(?:href|src|data-src-dark|data-src-light)=")(?!https?:|#|mailto:|data:|/)([^"]*)"')
@@ -65,6 +80,9 @@ def set_meta(page: str, attr: str, name: str, value: str) -> str:
 def translate_page(source: str, lang: str, t: dict[str, str]) -> str:
     url = BASE_URL + LANGS[lang]
     page = re.sub(r'<html lang="es"', f'<html lang="{lang}"', source, count=1)
+    # Botón del idioma activo marcado ya en el HTML (el selector plegado del móvil depende de él)
+    page = page.replace('class="lang-btn active"', 'class="lang-btn"', 1)
+    page = page.replace(f'class="lang-btn" data-lang="{lang}"', f'class="lang-btn active" data-lang="{lang}"', 1)
 
     # Textos marcados con data-i18n (la web los traducía con JavaScript sobre la marcha)
     def replace(match: re.Match) -> str:

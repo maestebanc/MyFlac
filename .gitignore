@@ -20,6 +20,9 @@ packaging/dist/
 # Generados por tools/build_web_languages.py en el despliegue de la web
 web/en/
 web/ca/
+web/fr/
+web/de/
+web/nl/
 web/sitemap.xml
 
 # Binarios locales descargados para pruebas (spotifyd, etc.)
