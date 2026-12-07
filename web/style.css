@@ -399,36 +399,6 @@ a:hover {
   transition: all var(--transition-fast);
 }
 
-/* Selector plegado: se ve el idioma activo y, al pulsarlo, la lista completa por encima */
-.lang-wrap {
-  position: relative;
-  width: 44px;
-  height: 30px;
-}
-
-.lang-wrap .lang-switcher {
-  position: absolute;
-  top: 0;
-  right: 0;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 2px;
-  z-index: 60;
-}
-
-.lang-wrap .lang-btn {
-  justify-content: center;
-}
-
-.lang-wrap .lang-switcher:not(.open) .lang-btn:not(.active) {
-  display: none;
-}
-
-.lang-wrap .lang-switcher.open {
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-}
-
 .lang-btn.active {
   background-color: var(--accent);
   color: #ffffff;
@@ -1842,6 +1812,11 @@ section {
   .suite-link { font-size: 0.78rem; padding: 4px 9px; }
 }
 
+/* La versión ya figura en la portada: deja sitio a los cuatro idiomas y al botón de tema */
+@media (max-width: 1300px) {
+  .version-badge { display: none; }
+}
+
 @media (max-width: 1080px) {
   .nav-menu {
     position: fixed;
@@ -1920,6 +1895,9 @@ section {
 
 @media (max-width: 600px) {
   .version-badge { display: none; }
+  /* Cuatro idiomas, tema y menú en la cabecera de un móvil de 360 px */
+  .header-actions { gap: 6px; }
+  .lang-btn { padding: 4px 6px; }
 
   .hero-cta { flex-direction: column; width: 100%; }
   .hero-cta .btn { width: 100%; }

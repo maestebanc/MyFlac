@@ -10,8 +10,6 @@
   <link rel="alternate" hreflang="es" href="https://maestebanc.github.io/MyFlac/">
   <link rel="alternate" hreflang="en" href="https://maestebanc.github.io/MyFlac/en/">
   <link rel="alternate" hreflang="ca" href="https://maestebanc.github.io/MyFlac/ca/">
-  <link rel="alternate" hreflang="fr" href="https://maestebanc.github.io/MyFlac/fr/">
-  <link rel="alternate" hreflang="de" href="https://maestebanc.github.io/MyFlac/de/">
   <link rel="alternate" hreflang="nl" href="https://maestebanc.github.io/MyFlac/nl/">
   <link rel="alternate" hreflang="x-default" href="https://maestebanc.github.io/MyFlac/en/">
   <meta name="keywords" content="reproductor de música Linux, bit-perfect, Roon, Roon Bridge, Qobuz, Spotify, UPnP, DLNA, DSD nativo, FLAC, Hi-Res, audiófilo, DAC, GNOME, GTK4, Libadwaita, Flatpak, PipeWire, ALSA">
@@ -61,7 +59,7 @@
   <script>
     // Antes de pintar: idioma y tema, para no mostrar la página un instante en el idioma o tema equivocado
     (function() {
-      var langs = ["es", "en", "ca", "fr", "de", "nl"];
+      var langs = ["es", "en", "ca", "nl"];
       var page = document.documentElement.lang;
       var store = null;
       try { store = window.localStorage; } catch (e) {}
@@ -93,7 +91,7 @@
       document.documentElement.setAttribute("data-theme", get("myflac_theme") === "light" ? "light" : "dark");
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=0.4.0-3">
+  <link rel="stylesheet" href="style.css?v=0.4.0-4">
 
   <!-- Open Graph / WhatsApp / Facebook -->
   <meta property="og:type" content="website">
@@ -153,16 +151,12 @@
       </nav>
 
       <div class="header-actions">
-        <!-- Selector de idioma plegado: el idioma activo despliega los demás -->
-        <div class="lang-wrap">
+        <!-- Selector de idioma -->
         <div class="lang-switcher" role="group" aria-label="Selector de idioma">
           <a class="lang-btn active" data-lang="es" href="./" hreflang="es" lang="es" title="Español">ES</a>
           <a class="lang-btn" data-lang="en" href="en/" hreflang="en" lang="en" title="English">EN</a>
           <a class="lang-btn" data-lang="ca" href="ca/" hreflang="ca" lang="ca" title="Català">CA</a>
-          <a class="lang-btn" data-lang="fr" href="fr/" hreflang="fr" lang="fr" title="Français">FR</a>
-          <a class="lang-btn" data-lang="de" href="de/" hreflang="de" lang="de" title="Deutsch">DE</a>
           <a class="lang-btn" data-lang="nl" href="nl/" hreflang="nl" lang="nl" title="Nederlands">NL</a>
-        </div>
         </div>
 
         <!-- Selector de Tema -->
@@ -952,6 +946,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=0.4.0-3"></script>
+  <script src="app.js?v=0.4.0-4"></script>
 </body>
 </html>

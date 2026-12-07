@@ -3,7 +3,7 @@
 Genera las versiones estáticas de la web por idioma y el sitemap para los buscadores.
 
 web/index.html (español) es la fuente; las traducciones viven en web/app.js. Este script escribe:
-  - web/<idioma>/index.html para en, ca, fr, de y nl, ya traducidas (título, descripción, textos, datos
+  - web/<idioma>/index.html para en, ca y nl, ya traducidas (título, descripción, textos, datos
     estructurados, dirección canónica y Open Graph en su idioma);
   - web/sitemap.xml con todas las versiones enlazadas entre sí (hreflang).
 
@@ -21,8 +21,8 @@ from pathlib import Path
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 BASE_URL = "https://maestebanc.github.io/MyFlac/"
-LANGS = {"es": "", "en": "en/", "ca": "ca/", "fr": "fr/", "de": "de/", "nl": "nl/"}
-OG_LOCALES = {"es": "es_ES", "en": "en_US", "ca": "ca_ES", "fr": "fr_FR", "de": "de_DE", "nl": "nl_NL"}
+LANGS = {"es": "", "en": "en/", "ca": "ca/", "nl": "nl/"}
+OG_LOCALES = {"es": "es_ES", "en": "en_US", "ca": "ca_ES", "nl": "nl_NL"}
 # Textos alternativos de las capturas (también cuentan para la búsqueda de imágenes)
 IMAGE_ALTS = {
     "en": {
@@ -34,16 +34,6 @@ IMAGE_ALTS = {
         "MyFlac Ventana Principal": "MyFlac finestra principal",
         "MyFlac Super-Reproductor a Pantalla Completa": "MyFlac Super-Reproductor a pantalla completa",
         "MyFlac Mini-Reproductor": "MyFlac Mini-Reproductor",
-    },
-    "fr": {
-        "MyFlac Ventana Principal": "MyFlac fenêtre principale",
-        "MyFlac Super-Reproductor a Pantalla Completa": "MyFlac Super-Player plein écran",
-        "MyFlac Mini-Reproductor": "MyFlac Mini-Player",
-    },
-    "de": {
-        "MyFlac Ventana Principal": "MyFlac Hauptfenster",
-        "MyFlac Super-Reproductor a Pantalla Completa": "MyFlac Super-Player im Vollbild",
-        "MyFlac Mini-Reproductor": "MyFlac Mini-Player",
     },
     "nl": {
         "MyFlac Ventana Principal": "MyFlac hoofdvenster",
